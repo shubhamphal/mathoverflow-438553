@@ -1,0 +1,24 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Mathoverflow438553.cayleySpectralGap_eq_one_sub_secondEigenvalue",
+    "Mathoverflow438553.alternating_three_cycle_spectral_gap",
+    "Mathoverflow438553.singmaster_generators_and_group_coincidence",
+    "Mathoverflow438553.rubik_group_and_color_orders",
+    "Mathoverflow438553.thermodynamic_entropy_area_law",
+    "Mathoverflow438553.spectralGap_explicit_bounds",
+    "Mathoverflow438553.mathoverflow_438553",
+    "Mathoverflow438553.universal_spectral_gap_all_models",
+    "Mathoverflow438553.projective_tower_and_thermodynamic_gap_limits",
+    "Mathoverflow438553.lower_spectrum_dichotomy",
+    "Mathoverflow438553.antipodal_chiral_log_sobolev_cubic_law",
+    "Mathoverflow438553.mixing_time_bounds_and_large_cubes"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

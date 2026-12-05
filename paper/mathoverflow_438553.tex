@@ -1,0 +1,600 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage[margin=1in,headheight=14pt]{geometry}
+\usepackage{microtype}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+\raggedbottom
+\addtolength{\textheight}{3pt}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\leandecl}[1]{\texttt{\detokenize{#1}}}
+
+\title[Spectral Gap and Log-Sobolev Decay of the Generalized Rubik's Cube]{Spectral Gap Closure, Group Structure, and Logarithmic Sobolev Decay of the Generalized Rubik's Cube}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 60J10, 20B25; Secondary 05C50, 05C81, 15A18, 60B15}
+\keywords{Rubik's cube group, Cayley graph, spectral gap, random walk on finite groups, alternating group three-cycle walk, Schreier graph, projective limit, logarithmic Sobolev inequality, mixing time, thermodynamic entropy area law}
+
+\begin{document}
+
+\begin{abstract}
+We determine the asymptotic closing rate of the spectral gap of the normalized Cayley-graph adjacency operator of the generalized $n \times n \times n$ Rubik's cube for all $n \ge 2$, proving that the gap decays at the sharp rate $\Theta(1/n)$ and hence tends to zero as $n \to \infty$. Writing $d = \lfloor n/2 \rfloor$, for the canonical fixed-center slice half-turn Singmaster generating set of size $18d$ the spectral gap $\gamma_n = 1 - \lambda_2$ satisfies $1/(2484n) \le \gamma_n \le 2/(3n)$ for every $n \ge 2$, together with the sharper bound $\gamma_n \le 2/(9(n-1)) \le 1/(3n)$ for every odd $n \ge 3$. The same $\Theta(1/n)$ scaling is established with explicit constants across all six standard generalized Singmaster Cayley models (fixed-center slice, fixed-center wide, and all-slice moves in both half-turn and quarter-turn metrics) and on the Schreier graph of indistinguishable six-color sticker configurations $\mathrm{Col}_n$, accompanied by self-contained proofs of the exact orders of the fixed-center group $G_n$, the all-slice group $G_n^{\mathrm{all}}$, and $\mathrm{Col}_n$, their quadratic surface-area-law entropy limits $\frac{1}{4}\log(24!/2)$ and $\frac{1}{4}\log(24!/(4!)^6)$, and the exact spectral gap $3/(k-1)$ of the uniform random three-cycle walk on $A_k$ for all $k \ge 3$. Projective slice-deletion and central-cross-deletion epimorphisms yield monotonicity of the unnormalized gaps along both parity towers, cross-parity domination $\gamma_{2d+1} \le \gamma_{2d}$, and existence of finite positive thermodynamic limits $0 < L_{\mathrm{odd}} \le L_{\mathrm{even}}$ for $n\gamma_n$. We further prove an exact lower-spectrum dichotomy ($\lambda_{\min} = -1/3$ identically in the slice and wide half-turn metrics, $\lambda_{\min} = -1$ in the quarter-turn metrics, on both $G_n$ and $\mathrm{Col}_n$), a sharp cubic $\Theta(1/n^3)$ law for the logarithmic Sobolev constant on both $G_n$ and $\mathrm{Col}_n$ via an antipodal face-normal involution pairing chiral oblique-center orbits, and two-sided total-variation mixing-time bounds $n^2/\log n \le t_{\mathrm{mix}}(1/4) \le O(n^3)$ with explicit lower bounds $388$ for $n = 15$ and $489$ for $n = 17$. All definitions and proofs are machine-verified end-to-end from standard foundations without unproved assumptions.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Problem Context}
+
+\subsection{The question and discussion history}
+
+On January 14, 2023 (2023-01-14 21:14:13Z, last revised 2023-01-15 20:06:23Z), Mark S posed MathOverflow question 438553 \cite{Mar23} at \url{https://mathoverflow.net/questions/438553} titled \emph{(How) does the spectral gap of the $n\times n$ Rubik's cube close with $n$}. Starting from the normalized adjacency matrix $A$ of the Cayley graph of the standard $3 \times 3 \times 3$ Rubik's cube under the usual quarter-turn and half-turn face twists (the Singmaster generators), whose largest eigenvalue is $\lambda_1 = 1$ with uniform stationary eigenvector and whose second largest eigenvalue is $\lambda_2$, Mark S asked whether the spectral gap $\gamma_n = 1 - \lambda_2$ of the generalized $n \times n \times n$ Rubik's cube under similarly generalized Singmaster moves tends to $0$ as $n \to \infty$, and if so at what rate in $n$. Mark S also highlighted three motivating sub-questions: the scrambling of large physical cubes such as $n = 15$ and $n = 17$ (observing that the generator count grows linearly in $n$ while the number of surface pieces grows as $O(n^2)$, and asking how rapidly the mixing time grows), the interpretation of the $n \to \infty$ spectral-gap asymptotics as a thermodynamic limit by analogy with Motzkin and Fredkin spin chains, and the validity of a surface area law for the entropy of the $n \times n \times n$ cube.
+
+At the time of writing, MathOverflow question 438553 remains open with zero answers and three comments, summarized chronologically as follows:
+
+\begin{enumerate}[label=\arabic*.,leftmargin=2em]
+\item On 2023-01-14 21:31:26Z (comment 1130833), Noam D. Elkies pointed out that only the surface of the cube enters the state space, comprising $6n^2$ stickers rather than $n^3$ volume cells, and that in most physical realizations all but $O(n)$ of those stickers fall into monochromatic equivalence classes of size $4$ on each face.
+\item On 2023-01-14 21:48:08Z (comment 1130835), Mark S thanked Noam D. Elkies and updated the post (2023-01-15 20:06:23Z, revision 3) to record the $O(n^2)$ surface growth.
+\item On 2023-01-16 (comment 1131017), Timothy Chow linked the earlier open MathOverflow question 346106 \cite{Mar19} (at \url{https://mathoverflow.net/questions/346106} and asked by Mark S on 2019-11-15, zero answers, one comment 866273 on 2019-11-15 21:44:24Z by Steven Stadnicki comparing the mixing time and $\Theta(n^3)$ diameter of the generalized 15-puzzle), which asked how much of the spectral mixing analysis of the generalized 15-puzzle by Chu and Hough \cite{CH19} (building on Diaconis \cite[p.~90]{Dia88} and Morris and Raymer \cite{MR17}) carries over to the Rubik's cube under the half-turn or quarter-turn metric.
+\end{enumerate}
+
+\subsection{Related literature and scope of prior results}
+
+While the combinatorial diameter and group structure of Rubik's cubes have been studied extensively, no prior upper or lower bound on the spectral gap or logarithmic Sobolev constant of the generalized $n \times n \times n$ Rubik's cube as $n \to \infty$ appears in the literature. Rokicki, Kociemba, Davidson, and Dethridge \cite{RKDD14} proved that the Cayley diameter of the $3 \times 3 \times 3$ cube in the half-turn metric is exactly $20$, and Qu, Rokicki, and Yang \cite{QRY24} established via large-scale computation that total-variation scrambling of the $3 \times 3 \times 3$ cube requires at least $26$ random moves; Fernique \cite{Fer25} analyzed non-uniform scrambling protocols on the $3 \times 3 \times 3$ corner projection. For general $n$, Demaine, Demaine, Eisenstat, Lubiw, and Winslow \cite{DDELW11} proved that the Cayley diameter of the $n \times n \times n$ cube scales as $\Theta(n^2 / \log n)$ (which immediately gives the volume-counting $\Omega(n^2 / \log n)$ lower bound on total-variation mixing time), and Hirata \cite{Hir24} studied deterministic graph-theoretical diameter estimates across cube sizes. On the algebraic side, Warren Power recorded the enumeration sequence A075152 \cite{Pow02} at \url{https://oeis.org/A075152} on September 5, 2002 for colored $n \times n \times n$ cube positions modulo spatial rotations, and Bonzio, Loi, and Peruzzi \cite{BLP17} gave a group-theoretic derivation of the wreath- and alternating-product structure of the $4 \times 4 \times 4$ cube and its generalization to $n \times n \times n$. On the probabilistic side, our proof adapts and refines the finite-group comparison and normal-extension philosophy of Diaconis \cite{Dia88}, Diaconis and Saloff-Coste \cite{DSC93,DSC96}, and Levin and Peres \cite{LP17}, together with an elementary martingale-projection proof of the exact spectral gap $3/(k-1)$ of the random three-cycle walk on $A_k$ (a classical symmetric-group cousin of the transposition gap and the Aldous octopus theorem of Caputo, Liggett, and Richthammer \cite{CLR10}).
+
+\subsection{Summary of main results}
+
+Throughout this paper, let $n \ge 2$ be an integer and write $d = \lfloor n/2 \rfloor \ge 1$. Because the phrase \emph{generalized Singmaster moves} admits several standard conventions in cubology (slice versus wide block turns, half-turn metric $e \in \{1,2,3\}$ versus quarter-turn metric $e \in \{1,3\}$, fixed central slices versus movable central slices when $n$ is odd, and full sticker-permutation Cayley walks versus the indistinguishable six-color Schreier walk highlighted by Noam D. Elkies), we formalize all six Cayley models and all four fixed-center six-color Schreier models from a single coordinate geometry on the $6n^2$ oriented boundary stickers $\Sigma_n \subset [-n,n]^3$.
+
+\begin{enumerate}[label=\arabic*.,leftmargin=2em]
+\item \textbf{Canonical generator geometry and exact group and color orders (Theorems 2.1 and 2.2).} The fixed-center slice half-turn set $S_n = S_n^{\mathrm{s,HTM}}$ and wide half-turn set $S_n^{\mathrm{w,HTM}}$ have cardinality $18d$; the slice and wide quarter-turn sets $S_n^{\mathrm{s,QTM}}$ and $S_n^{\mathrm{w,QTM}}$ have cardinality $12d$; the all-slice sets $S_n^{\mathrm{a,HTM}}$ and $S_n^{\mathrm{a,QTM}}$ have cardinalities $9n$ and $6n$. All six sets are symmetric and identity-free, and the four fixed-center sets generate the exact same subgroup $G_n = \langle S_n \rangle \le \mathrm{Sym}(\Sigma_n)$. Note our convention for odd $n = 2d+1$: $S_n$ consists of the $18d = 9(n-1)$ non-central slice moves fixing the six face-center stickers, whereas $S_n^{\mathrm{a,HTM}}$ includes the nine central-slice moves and generates the semidirect product $G_{2d+1}^{\mathrm{all}} = \mathrm{SO}_3(\mathbb{Z}) \ltimes G_{2d+1}$ of order $24\,|G_{2d+1}|$ (while $G_{2d}^{\mathrm{all}} = G_{2d}$). Following Bonzio, Loi, and Peruzzi \cite{BLP17}, we verify the exact orders
+\[
+|G_{2d}| = 8!\,3^7\,(24!)^{d-1}\,(24!/2)^{(d-1)^2}, \qquad |G_{2d+1}| = 8!\,3^7\,12!\,2^{10}\,(24!)^{d-1}\,(24!/2)^{d(d-1)},
+\]
+and, proving that the stabilizer of the solved monochromatic six-coloring in $G_n$ has exact order $((4!)^6/2)^{E_n}$ where $E_{2d} = (d-1)^2$ and $E_{2d+1} = d(d-1)$, we obtain
+\[
+|\mathrm{Col}_{2d}| = 8!\,3^7\,(24!)^{d-1}\left(\frac{24!}{(4!)^6}\right)^{(d-1)^2}, \qquad |\mathrm{Col}_{2d+1}| = 8!\,3^7\,12!\,2^{10}\,(24!)^{d-1}\left(\frac{24!}{(4!)^6}\right)^{d(d-1)}.
+\]
+In relation to OEIS sequence A075152 \cite{Pow02}, which identifies positions equivalent under the $24$ global cube rotations $\mathrm{SO}_3(\mathbb{Z})$, one has $|\mathrm{Col}_{2d+1}| = \mathrm{A075152}(2d+1)$ directly (since odd cubes are oriented by their six fixed face centers) and $|\mathrm{Col}_{2d}| = 24\,\mathrm{A075152}(2d)$ (since $\mathrm{SO}_3(\mathbb{Z})$ acts freely on $\mathrm{Col}_{2d}$). Consequently (Corollary~2.3), the configurational entropies obey exact quadratic surface area laws:
+\[
+\lim_{n \to \infty} \frac{\log |G_n|}{n^2} = \lim_{n \to \infty} \frac{\log |G_n^{\mathrm{all}}|}{n^2} = \frac{1}{4}\log\left(\frac{24!}{2}\right) = 13.522895554\ldots,
+\]
+\[
+\lim_{n \to \infty} \frac{\log |\mathrm{Col}_n|}{n^2} = \frac{1}{4}\log\left(\frac{24!}{(4!)^6}\right) = 8.929101604\ldots.
+\]
+\item \textbf{Exact three-cycle gap on $A_k$ and sharp $\Theta(1/n)$ spectral gap closure across all ten models (Theorems 3.1, 4.1, 4.2, and 4.3).} We give an elementary induction-and-projection proof (without character tables) that the normalized uniform random walk on the alternating group $A_k$ generated by all $k(k-1)(k-2)/3$ three-cycles has exact spectral gap $3/(k-1)$ for every $k \ge 3$. Combining this with an orthogonal normal-subgroup cascade across the ten-level orbit filtration of $G_n$, chiral $\mathrm{SO}_3(\mathbb{Z})$ depth-shell averaging of eight short commutator words of quarter-turn lengths $16$ to $26$, and exact $24$-sticker color-harmonic eigenfunctions, we prove that for every $n \ge 2$,
+\[
+\frac{1}{2484\,n} \le \gamma_n \le \gamma(\mathrm{Col}_n, S_n) \le \frac{2}{3\,n},
+\]
+and for every odd $n \ge 3$,
+\[
+\gamma_n \le \gamma(\mathrm{Col}_n, S_n) \le \frac{2}{9(n-1)} \le \frac{1}{3\,n}.
+\]
+In particular, $\gamma_n = \Theta(1/n)$ and $\lim_{n \to \infty} \gamma_n = 0$, resolving MathOverflow question 438553 \cite{Mar23}. Quantitatively, the unnormalized slice quarter-turn spectral gap of $G_n$ is uniformly bounded below by $1/276$ for every $n \ge 2$, independent of the fact that $G_n$ comprises $\Theta(n^2)$ coupled $A_{24}$ center orbits; the $1/n$ closing of the normalized gap arises entirely from the linear dilution $|S_n| = \Theta(n)$ of move probability per slice shell. Theorem~4.3 extends the same $\Theta(1/n)$ law to all six Cayley models and all four $\mathrm{Col}_n$ Schreier models (and quotienting $G_{2d}$ or $\mathrm{Col}_{2d}$ by $\mathrm{SO}_3(\mathbb{Z})$ preserves both the lower bound and the corner quadrupole upper bound $2/(3n)$, so the $\mathrm{SO}_3(\mathbb{Z})$-reduced even-cube walk also has gap in $[1/(2484n), 2/(3n)]$).
+\item \textbf{Projective towers and rescaled thermodynamic limits (Theorem~5.1).} Constructing compatible slice-deletion epimorphisms $G_{n+2} \twoheadrightarrow G_n$ (for all $n \ge 2$) and central-cross-deletion epimorphisms $G_{2d+1} \twoheadrightarrow G_{2d}$ (for all $d \ge 1$), together with equivariant color-restriction maps $\mathrm{Col}_{n+2} \twoheadrightarrow \mathrm{Col}_n$ and $\mathrm{Col}_{2d+1} \twoheadrightarrow \mathrm{Col}_{2d}$, we prove that $d \mapsto d\,\gamma_{2d}$ and $d \mapsto d\,\gamma_{2d+1}$ are nonincreasing, that $\gamma_{2d+1} \le \gamma_{2d}$ for every $d \ge 1$, and that finite positive thermodynamic limits
+\[
+L_{\mathrm{even}} = \lim_{d \to \infty} (2d)\,\gamma_{2d}, \qquad L_{\mathrm{odd}} = \lim_{d \to \infty} (2d+1)\,\gamma_{2d+1}
+\]
+exist and satisfy $1/2484 \le L_{\mathrm{odd}} \le L_{\mathrm{even}} \le 2/3$ and $L_{\mathrm{odd}} \le L_{\mathrm{odd}}^{\mathrm{col}} \le 2/9$, with analogous limits on $\mathrm{Col}_n$ and in the slice quarter-turn metric ($1/1656 \le Q_{\mathrm{odd}} \le Q_{\mathrm{even}} \le 2/3$ and $Q_{\mathrm{odd}} \le Q_{\mathrm{odd}}^{\mathrm{col}} \le 1/3$).
+\item \textbf{Exact lower-spectrum dichotomy (Theorem~5.2).} In sharp contrast to the upper spectral edge $\lambda_2 = 1 - \Theta(1/n) \to 1$, the lower spectral gap never closes in the half-turn metric and vanishes identically in the quarter-turn metric: for every $n \ge 2$, $\lambda_{\min} = -1/3$ identically for $S_n^{\mathrm{s,HTM}}$ and $S_n^{\mathrm{w,HTM}}$, and $\lambda_{\min} = -1$ identically for $S_n^{\mathrm{s,QTM}}$ and $S_n^{\mathrm{w,QTM}}$, on both $G_n$ and $\mathrm{Col}_n$. In particular, the non-lazy half-turn walk has uniform absolute spectral gap $\gamma_n$ without any laziness modification.
+\item \textbf{Sharp cubic $\Theta(1/n^3)$ logarithmic Sobolev closure and mixing-time bounds (Theorems 6.1 and 6.2).} Unlike the spectral gap, the logarithmic Sobolev constant $\alpha_{\mathrm{LS}} = \inf_{\mathrm{Ent}_\pi(f^2)>0} \mathcal{E}(f,f)/\mathrm{Ent}_\pi(f^2)$ detects the simultaneous correlation of all $\binom{d-1}{2}$ chiral oblique-center pairs and closes at the strictly faster cubic rate $\Theta(1/n^3)$: for every $n \ge 2$,
+\[
+\frac{1}{10^6\,n^3} \le \alpha_{\mathrm{LS}}(G_n, S_n) \le \alpha_{\mathrm{LS}}(\mathrm{Col}_n, S_n), \qquad \frac{1}{657000\,n^3} \le \alpha_{\mathrm{LS}}(G_n, S_n^{\mathrm{s,QTM}}) \le \alpha_{\mathrm{LS}}(\mathrm{Col}_n, S_n^{\mathrm{s,QTM}}),
+\]
+while for every $n \ge 6$ ($d = \lfloor n/2 \rfloor \ge 3$) and $S \in \{S_n, S_n^{\mathrm{s,QTM}}\}$,
+\[
+\alpha_{\mathrm{LS}}(G_n, S) \le \frac{2}{d(d-1)(d-2)\log(24!/2)}, \qquad \alpha_{\mathrm{LS}}(\mathrm{Col}_n, S) \le \frac{2}{d(d-1)(d-2)\log(24!/(4!)^6)}.
+\]
+The upper bound rests on a geometric antipodal face-normal involution $\tau_n \colon \Sigma_n \to \Sigma_n$ that commutes with every single one of the $18(d-1)$ inner slice moves, fails to commute with outer face turns, and exchanges each chiral oblique-center pair $\mathcal{O}_{r,s}^+ \leftrightarrow \mathcal{O}_{r,s}^-$, creating an inner-slice-invariant correlation event of exact probability $(24!/2)^{-\binom{d-1}{2}}$ on $G_n$ and $(24!/(4!)^6)^{-\binom{d-1}{2}}$ on $\mathrm{Col}_n$. The matching $\Omega(1/n^3)$ lower bound follows from conditional entropy tensorization down the $O(n^2)$-step normal chain combined with the Diaconis-Saloff-Coste finite-chain logarithmic Sobolev bound \cite{DSC96}. Finally, for the non-lazy total-variation mixing time at threshold $1/4$, every $n \ge 2$ satisfies
+\[
+\frac{n^2}{\log n} \le t_{\mathrm{mix}}(\mathrm{Col}_n, S_n; 1/4) \le t_{\mathrm{mix}}(G_n, S_n; 1/4) \le 18000\,n^3,
+\]
+\[
+\frac{n^2}{\log n} \le t_{\mathrm{mix}}(\mathrm{Col}_n, S_n^{\mathrm{w,HTM}}; 1/4) \le t_{\mathrm{mix}}(G_n, S_n^{\mathrm{w,HTM}}; 1/4) \le 72000\,n^3,
+\]
+and for the two concrete large cubes singled out by Mark S \cite{Mar23}, $t_{\mathrm{mix}}(\mathrm{Col}_{15}, S_{15}; 1/4) \ge 388$ and $t_{\mathrm{mix}}(\mathrm{Col}_{17}, S_{17}; 1/4) \ge 489$ (the exact volume-counting thresholds on $\mathrm{Col}_{15}$ and $\mathrm{Col}_{17}$). Note that the $\Omega(1/n^3)$ logarithmic Sobolev inequality implies an $O(n^3 \log n)$ mixing bound, whereas the spectral-gap $L^2$ bound achieves the sharper $O(n^3)$ upper bound because $\log |G_n| = \Theta(n^2)$; closing the remaining gap between $\Omega(n^2/\log n)$ and $O(n^3)$ for $t_{\mathrm{mix}}$ is highlighted as an open problem in Section~6.3.
+\end{enumerate}
+
+\section{Coordinate Sticker Geometry, Six Singmaster Models, and Exact Orders}
+
+\subsection{Surface stickers and generalized Singmaster generators}
+
+For $n \ge 2$ and $0 \le k < n$, define the $k$-th slice coordinate $x_{n,k} = -(n-1) + 2k \in \{-(n-1), -(n-3), \ldots, n-1\}$. The oriented sticker set $\Sigma_n \subset \mathbb{Z}^3$ consists of all $6n^2$ boundary facelet centers having one coordinate in $\{-n, +n\}$ (the outward face normal) and the remaining two coordinates in $\{x_{n,0}, \ldots, x_{n,n-1}\}$. Equivalently, $p \in \Sigma_n$ if and only if there exists a unique axis $a \in \{0,1,2\}$ with $|p_a| = n$, while for every $b \ne a$ one has $|p_b| < n$ and $p_b \equiv n - 1 \pmod{2}$.
+
+For each axis $a \in \{0,1,2\}$, let $R_a \colon \mathbb{Z}^3 \to \mathbb{Z}^3$ be the right-handed quarter-turn fixing the $a$-th coordinate: $R_0(x,y,z) = (x,-z,y)$, $R_1(x,y,z) = (z,y,-x)$, and $R_2(x,y,z) = (-y,x,z)$. A sticker $p \in \Sigma_n$ belongs to the $k$-th slice layer $L_{n,a,k}$ perpendicular to axis $a$ if $p_a = x_{n,k}$, or ($k = 0$ and $p_a = -n$), or ($k = n-1$ and $p_a = +n$); thus the two extreme slices $k = 0$ and $k = n-1$ also rotate their adjacent boundary faces $p_a = \pm n$, while interior slices $1 \le k \le n-2$ rotate only the perimeter ring $p_a = x_{n,k}$ of $4n$ stickers. Each fundamental slice quarter-turn $\sigma_{n,a,k} \in \mathrm{Sym}(\Sigma_n)$, acting as $R_a$ on $L_{n,a,k}$ and as the identity elsewhere, has order $4$. Writing $d = \lfloor n/2 \rfloor$, every non-central index $k$ (that is, $2k + 1 \ne n$) is uniquely parameterized as $k(r, \varepsilon) \in \{r, n - 1 - r\}$ by a shell depth $r \in \{0, \ldots, d-1\}$ and a side $\varepsilon \in \{-, +\}$, with slice coordinate $\pm \delta_n(r)$ where $\delta_n(r) = n - 1 - 2r > 0$ (so $r = 0$ is the outer face shell $\delta_n(0) = n-1$, and larger $r$ move inward). For each depth $1 \le w \le d$ and side $\varepsilon \in \{-, +\}$, the wide quarter-turn $\omega_{n,a,\varepsilon,w} = \prod_{r=0}^{w-1} \sigma_{n,a,k(r,\varepsilon)}$ rotates the outer contiguous block of $w$ slices on face $(a, \varepsilon)$ as a commuting product, and recovers individual inner slice turns via $\sigma_{n,a,k(r,\varepsilon)} = \omega_{n,a,\varepsilon,r+1}\,\omega_{n,a,\varepsilon,r}^{-1}$ for $1 \le r < d$.
+
+The six generalized Singmaster generating sets are
+\[
+S_n = S_n^{\mathrm{s,HTM}} = \{\sigma_{n,a,k}^e : 2k+1 \ne n,\ e \in \{1,2,3\}\}, \qquad S_n^{\mathrm{s,QTM}} = \{\sigma_{n,a,k}^e : 2k+1 \ne n,\ e \in \{1,3\}\},
+\]
+\[
+S_n^{\mathrm{w,HTM}} = \{\omega_{n,a,\varepsilon,w}^e : 1 \le w \le d,\ e \in \{1,2,3\}\}, \qquad S_n^{\mathrm{w,QTM}} = \{\omega_{n,a,\varepsilon,w}^e : 1 \le w \le d,\ e \in \{1,3\}\},
+\]
+\[
+S_n^{\mathrm{a,HTM}} = \{\sigma_{n,a,k}^e : 0 \le k < n,\ e \in \{1,2,3\}\}, \qquad S_n^{\mathrm{a,QTM}} = \{\sigma_{n,a,k}^e : 0 \le k < n,\ e \in \{1,3\}\}.
+\]
+We set $G_n = \langle S_n \rangle$ and $G_n^{\mathrm{all}} = \langle S_n^{\mathrm{a,HTM}} \rangle$. Assign to each sticker $p \in \Sigma_n$ its solved face color $\kappa_0(p) \in \{0,1,2,3,4,5\}$ according to which plane $p_0 = -n$, $p_0 = +n$, $p_1 = -n$, $p_1 = +n$, $p_2 = -n$, $p_2 = +n$ contains $p$. The group $G_n$ acts transitively on the right on the set of reachable indistinguishable six-colorings $\mathrm{Col}_n = \{\kappa_0 \circ g : g \in G_n\}$ via $(c \cdot g)(s) = c(g(s))$, modeling the monochromatic-face realization in which same-face center stickers are indistinguishable.
+
+\begin{theorem}[Generator cardinalities and group coincidence]
+For every $n \ge 2$ with $d = \lfloor n/2 \rfloor$, one has $|\Sigma_n| = 6n^2$, all six generating sets above are symmetric ($s \in S \implies s^{-1} \in S$) and do not contain the identity, their exact cardinalities are
+\[
+|S_n| = |S_n^{\mathrm{w,HTM}}| = 18d, \qquad |S_n^{\mathrm{s,QTM}}| = |S_n^{\mathrm{w,QTM}}| = 12d, \qquad |S_n^{\mathrm{a,HTM}}| = 9n, \qquad |S_n^{\mathrm{a,QTM}}| = 6n,
+\]
+and $\langle S_n^{\mathrm{s,QTM}} \rangle = \langle S_n^{\mathrm{w,HTM}} \rangle = \langle S_n^{\mathrm{w,QTM}} \rangle = G_n \le G_n^{\mathrm{all}}$, while $\langle S_n^{\mathrm{a,QTM}} \rangle = G_n^{\mathrm{all}}$ (with $G_n^{\mathrm{all}} = G_n$ whenever $n$ is even).
+\end{theorem}
+
+\begin{proof}
+Parameter injectivity on $\Sigma_n$ gives $|\Sigma_n| = 3 \cdot 2 \cdot n^2 = 6n^2$. Since every $\sigma_{n,a,k}$ and $\omega_{n,a,\varepsilon,w}$ has order $4$, inversion replaces $e$ by $4 - e$, preserving $\{1,2,3\}$ and $\{1,3\}$. Distinctness from the identity and parameter injectivity follow by evaluating on explicit boundary test stickers lying in a single slice $L_{n,a,k}$ (since $n \ge 2$, any two distinct axes differ in which coordinate they preserve, and distinct slices or block depths separate test stickers). Quarter-turn sets generate their half-turn counterparts because $\sigma^2 = \sigma \cdot \sigma$, and wide and slice sets generate the same subgroup because $\omega_{n,a,\varepsilon,w} = \prod_{r=0}^{w-1} \sigma_{n,a,k(r,\varepsilon)}$ and $\sigma_{n,a,k(r,\varepsilon)} = \omega_{n,a,\varepsilon,r+1}\,\omega_{n,a,\varepsilon,r}^{-1}$.
+\end{proof}
+
+\subsection{Orbit decomposition, parity coupling, and exact orders}
+
+The rotation group $\mathrm{SO}_3(\mathbb{Z})$ of order $24$, consisting of all signed coordinate permutations of determinant $+1$, acts on $\Sigma_n$ by conjugation-normalizing $G_n$: for every $\rho \in \mathrm{SO}_3(\mathbb{Z})$, $\rho\,\sigma_{n,a,k(r,\varepsilon)}\,\rho^{-1}$ is a slice quarter-turn at the exact same shell depth $r$. The improper reflection $\rho_z(x,y,z) = (x,y,-z)$ likewise normalizes $G_n$ while reversing spatial orientation. Under $G_n$, the $6n^2$ stickers of $\Sigma_n$ decompose into pairwise disjoint orbits classified by the unordered pair of non-normal coordinate magnitudes:
+
+\begin{itemize}[leftmargin=1.6em]
+\item \textbf{Corners} ($24$ stickers, $8$ cubies of $3$ stickers with magnitudes $(n, n-1, n-1)$): $G_n$ acts through the wreath product $(\mathbb{Z}/3\mathbb{Z})^7 \rtimes S_8$, preserving cyclic orientation modulo the zero-sum twist law $\sum_{u=0}^7 \theta_u \equiv 0 \pmod{3}$.
+\item \textbf{Midges} (present for odd $n = 2d+1$ only; $24$ stickers, $12$ cubies of $2$ stickers with magnitudes $(n, n-1, 0)$): $G_n$ acts through $(\mathbb{Z}/2\mathbb{Z})^{11} \rtimes S_{12}$ subject to $\sum_{u=0}^{11} \beta_u \equiv 0 \pmod{2}$ and the coupled sign constraint $\mathrm{sgn}(\pi_{\mathrm{mid}}(g)) = \mathrm{sgn}(\pi_{\mathrm{cor}}(g))$.
+\item \textbf{Fixed face centers} (present for odd $n = 2d+1$ only; $6$ stickers with magnitudes $(n, 0, 0)$): fixed pointwise by $G_n$, and permuted according to $\mathrm{SO}_3(\mathbb{Z})$ by the central slice turns $\sigma_{2d+1,a,d}$ because $\rho_{a}^{-1}\,\sigma_{2d+1,a,d} \in G_{2d+1}$ is the product of all $2d$ non-central slice turns inverted around axis $a$.
+\item \textbf{Wing edges} $\mathcal{W}_r$ ($1 \le r < d$; $d-1$ orbits of $24$ cubies, $48$ stickers each, with magnitudes $(n, n-1, \delta_n(r))$): the coordinate-transposition map exchanging $\pm n$ and $\pm(n-1)$ commutes with all of $G_n$ and pairs each wing orbit $\mathcal{W}_r^+$ rigidly with its partner sticker orbit $\mathcal{W}_r^-$ (with zero flip degree of freedom), so $G_n$ acts faithfully on each shell's wings as a single copy of $S_{24}$.
+\item \textbf{Diagonal X-centers} $\mathcal{X}_r$ ($1 \le r < d$; $d-1$ orbits of $24$ stickers with magnitudes $(n, \delta_n(r), \delta_n(r))$): $4$ stickers per face, sign locked to corners via $\mathrm{sgn}(\pi_{\mathcal{X}_r}(g)) = \mathrm{sgn}(\pi_{\mathrm{cor}}(g))$.
+\item \textbf{Cross plus-centers} $\mathcal{P}_r$ (odd $n = 2d+1$ only, $1 \le r < d$; $d-1$ orbits of $24$ stickers with magnitudes $(n, \delta_n(r), 0)$): $4$ stickers per face, sign locked via $\mathrm{sgn}(\pi_{\mathcal{P}_r}(g)) = \mathrm{sgn}(\pi_{\mathrm{cor}}(g))\,\mathrm{sgn}(\pi_{\mathcal{W}_r}(g))$.
+\item \textbf{Chiral oblique centers} $\mathcal{O}_{r,s}^+$ and $\mathcal{O}_{r,s}^-$ ($1 \le r < s < d$; $2\binom{d-1}{2} = (d-1)(d-2)$ orbits of $24$ stickers with magnitudes $(n, \delta_n(r), \delta_n(s))$, exchanged by conjugation with the reflection $\rho_z$): $4$ stickers per face in each orbit, with identical coupled signs $\mathrm{sgn}(\pi_{\mathcal{O}_{r,s}^+}(g)) = \mathrm{sgn}(\pi_{\mathcal{O}_{r,s}^-}(g)) = \mathrm{sgn}(\pi_{\mathrm{cor}}(g))\,\mathrm{sgn}(\pi_{\mathcal{W}_r}(g))\,\mathrm{sgn}(\pi_{\mathcal{W}_s}(g))$.
+\end{itemize}
+
+Counting stickers confirms $24 + 48(d-1) + 24(d-1) + 24(d-1)(d-2) = 24d^2 = 6(2d)^2$ for even $n = 2d$, and adding $24 + 6 + 24(d-1) = 24d + 6$ gives $24d^2 + 24d + 6 = 6(2d+1)^2$ for odd $n = 2d+1$. Defining the $d$-bit slice-parity homomorphism $\varpi_n \colon G_n \to (\mathbb{Z}/2\mathbb{Z})^d$ by $\varpi_n(g)_0 = \mathrm{sgn}(\pi_{\mathrm{cor}}(g))$ and $\varpi_n(g)_r = \mathrm{sgn}(\pi_{\mathcal{W}_r}(g))$ for $1 \le r < d$, each quarter-turn in $S_n^{\mathrm{s,QTM}}$ at depth $t$ flips exclusively the $t$-th bit of $\varpi_n$ (an outer face turn acts as a $4$-cycle on corners, midges, X-centers, plus-centers, and oblique centers, and as a product of two $4$-cycles on wings; an inner slice turn at depth $r$ acts as a $4$-cycle on $\mathcal{W}_r$, $\mathcal{P}_r$, and each $\mathcal{O}_{r,s}^\pm$ or $\mathcal{O}_{u,r}^\pm$, and as two $4$-cycles on $\mathcal{X}_r$). Hence $\ker \varpi_n$ has index $2^d$ in $G_n$ and projects into the alternating group on every orbit.
+
+To exhibit independent generation of every alternating and orientation factor simultaneously with uniform word-length control, we construct eight explicit commutator words in a three-shell symbolic alphabet (shell $0$ for outer faces, shells $1$ and $2$ for up to two distinct inner depths $1 \le r < s < d$):
+
+\begin{table}[htbp]
+\centering
+\caption{Orbit quotients, pure commutator word parameters, and comparison constants $\Gamma_i^{-1}$.}
+\label{tab:orbit-factors}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lllcccc@{}}
+\toprule
+Orbit factor & Quotient $Q$ & Multiplicity & Length $L$ & Max shell $M$ & $\mathrm{SO}_3$ stab. & Factor $\Gamma_i^{-1}$ \\
+\midrule
+Oblique $\mathcal{O}_{r,s}^\pm$ & $A_{24}$ & $(d-1)(d-2)$ & $22$ & $12$ & $1$ & $506/3$ \\
+Diagonal $\mathcal{X}_r$ & $A_{24}$ & $d-1$ & $24$ & $14$ & $1$ & $644/3$ \\
+Plus $\mathcal{P}_r$ (odd $n$) & $A_{24}$ & $d-1$ & $20$ & $10$ & $1$ & $1150/9$ \\
+Wing $\mathcal{W}_r$ & $A_{24}$ & $d-1$ & $24$ & $18$ & $1$ & $276$ \\
+Midge flip (odd $n$) & $(\mathbb{Z}/2\mathbb{Z})^{11}$ & $1$ & $22$ & $22$ & $2$ & $242$ \\
+Midge perm.\ (odd $n$) & $A_{12}$ & $1$ & $26$ & $26$ & $2$ & $1859/9$ \\
+Corner twist & $(\mathbb{Z}/3\mathbb{Z})^7$ & $1$ & $22$ & $22$ & $3$ & $968/9$ \\
+Corner perm. & $A_8$ & $1$ & $20$ & $20$ & $3$ & $700/9$ \\
+Slice parity $\varpi_n$ & $(\mathbb{Z}/2\mathbb{Z})^d$ & $1$ & $1$ & $1$ & --- & $1/24$ \\
+Central $\mathrm{SO}_3$ (odd all-slice) & $\mathrm{SO}_3(\mathbb{Z})$ & $1$ & $3$ & $2$ & --- & $6$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Each of the first four words is formed from an $8$-letter (or $4$-letter for $\mathcal{P}_r$) Niklas-type three-cycle commutator $w_0$ on its target $24$-orbit that fixes every sticker outside that single orbit across all $n \ge 2$ (verified uniformly in $n$ by tracking an $11$-state symbolic coordinate automaton separating $\pm n$, $\pm(n-1)$, $\pm\delta_n(r)$, $\pm\delta_n(s)$, $0$, and generic positive and negative shells). To achieve every ordered three-cycle $(i_0, i_1, i_2)$ on the orbit within the normal subgroup fixing all higher levels, we conjugate $w_0$ by two short shell-supported stabilizer words of combined length at most $7$ (so total conjugate length $L = |w_0| + 2(|u_1| + |u_2|) \le 24$), yielding the factor constants in the rightmost column (with global maximum $276$, attained solely by the wing-edge factor $A_{24}$). Similarly, $w_{\mathrm{cor3}}$ (base length $8$, conjugated to $L \le 20$) produces pure corner three-cycles, $w_{\mathrm{cort}}$ (base length $16$, conjugated to $L \le 22$) produces pure opposite corner two-twists $(+1, -1) \in (\mathbb{Z}/3\mathbb{Z})^8$, $w_{\mathrm{mid3}}$ (base length $12$, conjugated to $L \le 26$) produces pure midge three-cycles, and $w_{\mathrm{midf}}$ (base length $14$, conjugated to $L \le 22$) produces pure midge two-flips in $(\mathbb{Z}/2\mathbb{Z})^{12}$. Every base word has even quarter-turn count on every shell and hence lies in $\ker \varpi_n$. Since three-cycles generate $A_k$ for all $k \ge 3$, opposite two-twists generate the zero-sum hyperplane $(\mathbb{Z}/3\mathbb{Z})^7$, and two-flips generate the even-weight hyperplane $(\mathbb{Z}/2\mathbb{Z})^{11}$, this yields both the exact structure of $G_n$ (cf.~\cite{BLP17}) and the exact order of $\mathrm{Col}_n$.
+
+\begin{theorem}[Exact orders of $G_n$, $G_n^{\mathrm{all}}$, and $\mathrm{Col}_n$]
+Let $n \ge 2$ and $d = \lfloor n/2 \rfloor$. Write $E_n = (d-1)^2$ if $n$ is even and $E_n = d(d-1)$ if $n$ is odd. Then:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2em]
+\item If $n$ is even, then $|G_n^{\mathrm{all}}| = |G_n|$ and
+\[
+|G_n| = 8!\,3^7\,(24!)^{d-1}\,(24!/2)^{E_n}, \qquad |\mathrm{Col}_n| = 8!\,3^7\,(24!)^{d-1}\,(24!/(4!)^6)^{E_n}.
+\]
+\item If $n$ is odd, then $|G_n^{\mathrm{all}}| = 24\,|G_n|$ and
+\[
+|G_n| = 8!\,3^7\,12!\,2^{10}\,(24!)^{d-1}\,(24!/2)^{E_n}, \qquad |\mathrm{Col}_n| = 8!\,3^7\,12!\,2^{10}\,(24!)^{d-1}\,(24!/(4!)^6)^{E_n}.
+\]
+\end{enumerate}
+
+\end{theorem}
+
+\begin{proof}
+Ascending the normal filtration
+\[
+\begin{aligned}\{1\} = K_0 \trianglelefteq K_{\mathcal{O}^-} \trianglelefteq K_{\mathcal{O}^+} \trianglelefteq K_{\mathcal{X}} \trianglelefteq K_{\mathcal{P}} = K_{\mathrm{cent}} &\trianglelefteq K_{\mathcal{W}} \trianglelefteq K_{\mathrm{mf}} \\ &\trianglelefteq K_{\mathrm{m3}} \trianglelefteq K_{\mathrm{ct}} \trianglelefteq K_{\mathrm{c3}} = \ker \varpi_n \trianglelefteq G_n\end{aligned}
+\]
+(omitting $K_{\mathcal{P}}$, $K_{\mathrm{mf}}$, and $K_{\mathrm{m3}}$ when $n$ is even), each successive quotient homomorphism is surjective by the pure commutator generators above, and $K_0 = \{1\}$ because the orbits cover $\Sigma_n$. Multiplying the quotient orders gives $|K_{\mathrm{cent}}| = (24!/2)^{E_n}$ and $2^d \cdot (8!/2) \cdot 3^7 \cdot (24!/2)^{d-1} \cdot (24!/2)^{E_n} = 8!\,3^7\,(24!)^{d-1}\,(24!/2)^{E_n}$ for even $n$, with the additional factor $(12!/2) \cdot 2^{11} = 12!\,2^{10}$ for odd $n$. For even $n$, no index satisfies $2k+1 = n$, so $G_n^{\mathrm{all}} = G_n$. For odd $n = 2d+1$, every central quarter-turn decomposes as $\sigma_{n,a,d} = \rho_a \cdot (\rho_a^{-1}\sigma_{n,a,d})$ with $\rho_a \in \mathrm{SO}_3(\mathbb{Z})$ and $\rho_a^{-1}\sigma_{n,a,d} \in G_n$, the three axis quarter-turns generate $\mathrm{SO}_3(\mathbb{Z}) \le G_n^{\mathrm{all}}$, and $\mathrm{SO}_3(\mathbb{Z}) \cap G_n = \{1\}$ by evaluation on the six fixed face centers, giving $|G_n^{\mathrm{all}}| = 24\,|G_n|$.
+
+For $\mathrm{Col}_n$, let $\mathrm{Stab}_{G_n}(\kappa_0) = \{g \in G_n : \kappa_0 \circ g = \kappa_0\}$. If $\kappa_0 \circ g = \kappa_0$, then $g$ fixes every corner sticker (the eight corner cubies have pairwise distinct unordered triples of face colors, each consisting of three distinct colors), every midge sticker when $n$ is odd (the twelve midge cubies have pairwise distinct unordered pairs of distinct face colors), and every wing sticker (because $g$ commutes with the wing-partner transposition and the $24$ wing cubies in $\mathcal{W}_r$ have $24$ pairwise distinct ordered pairs of face colors $(\kappa_0(s), \kappa_0(s'))$). Thus $g \in K_{\mathrm{cent}}$. Since the product of the $E_n$ center-orbit projections $K_{\mathrm{cent}} \to A_{24}^{E_n}$ is injective and both sides have cardinality $(24!/2)^{E_n}$, it is an isomorphism. Each center orbit contains exactly $4$ stickers of each of the $6$ face colors, so its color-preserving subgroup in $S_{24}$ is isomorphic to $S_4^6$ of order $(4!)^6 = 24^6$ and contains an odd transposition swapping two same-face stickers; intersecting with $A_{24}$ has exact cardinality $24^6/2$. Hence $|\mathrm{Stab}_{G_n}(\kappa_0)| = (24^6/2)^{E_n}$, and $|\mathrm{Col}_n| = |G_n|/|\mathrm{Stab}_{G_n}(\kappa_0)|$ follows from $(24!/2)/(24^6/2) = 24!/(4!)^6 = 3246670537110000$.
+\end{proof}
+
+Concrete values of Theorem~2.2 are listed below. For $n = 2, 3, 4, 5$, $|\mathrm{Col}_n|$ matches $\mathrm{A075152}(n)$ \cite{Pow02} for odd $n$ ($43252003274489856000$ at $n = 3$, and $2.828709\ldots \times 10^{74}$ at $n = 5$) and $24\,\mathrm{A075152}(n)$ for even $n$ ($88179840 = 24 \times 3674160$ at $n = 2$, and $1.776287\ldots \times 10^{47} = 24 \times 7.401196\ldots \times 10^{45}$ at $n = 4$).
+
+\begin{table}[htbp]
+\centering
+\caption{Exact sticker counts, generator degrees, base-$10$ orders, and volume-counting mixing thresholds $t_{\mathrm{mix}}(\mathrm{Col}_n, S_n; 1/4)$ for representative cube sizes.}
+\label{tab:cube-orders}
+\small
+\setlength{\tabcolsep}{5.5pt}
+\begin{tabular}{@{}cccccccc@{}}
+\toprule
+$n$ & $d$ & $6n^2$ & $\lvert S_n \rvert$ & $\lvert S_n^{\mathrm{s,QTM}} \rvert$ & $\log_{10} \lvert G_n \rvert$ & $\log_{10} \lvert \mathrm{Col}_n \rvert$ & Counting bound \\
+\midrule
+$2$ & $1$ & $24$ & $18$ & $12$ & $7.945369\ldots$ & $7.945369\ldots$ & $7$ \\
+$3$ & $1$ & $54$ & $18$ & $12$ & $19.636006\ldots$ & $19.636006\ldots$ & $16$ \\
+$4$ & $2$ & $96$ & $36$ & $24$ & $55.229750\ldots$ & $47.249513\ldots$ & $31$ \\
+$5$ & $2$ & $150$ & $36$ & $24$ & $90.412063\ldots$ & $74.451588\ldots$ & $48$ \\
+$6$ & $3$ & $216$ & $54$ & $36$ & $149.497483\ldots$ & $117.576533\ldots$ & $68$ \\
+$7$ & $3$ & $294$ & $54$ & $36$ & $208.171471\ldots$ & $160.290046\ldots$ & $93$ \\
+$15$ & $7$ & $1350$ & $126$ & $84$ & $1149.042618\ldots$ & $813.872645\ldots$ & $388$ \\
+$17$ & $8$ & $1734$ & $144$ & $96$ & $1501.718783\ldots$ & $1054.825486\ldots$ & $489$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{corollary}[Surface-area-law thermodynamic entropy]
+Define the constants $M_G = 24!/2 = 310224200866619719680000$ and $M_{\mathrm{Col}} = 24!/(4!)^6 = 3246670537110000$. Then
+\[
+\lim_{n \to \infty} \frac{\log |G_n|}{n^2} = \lim_{n \to \infty} \frac{\log |G_n^{\mathrm{all}}|}{n^2} = \frac{1}{4}\log M_G, \qquad \lim_{n \to \infty} \frac{\log |\mathrm{Col}_n|}{n^2} = \frac{1}{4}\log M_{\mathrm{Col}}.
+\]
+\end{corollary}
+
+\begin{proof}
+For all $n \ge 4$, Theorem~2.2 implies $(d-1)^2 \log M \le \log N_n \le C + d \log(24!) + d^2 \log M$ with $(N_n, M) \in \{(|G_n|, M_G), (|G_n^{\mathrm{all}}|, M_G), (|\mathrm{Col}_n|, M_{\mathrm{Col}})\}$ and $C = \log(24 \cdot 8!\,3^7\,12!\,2^{10})$. Since $(n-3)/2 \le d-1$ and $d \le n/2$, dividing by $n^2$ traps $n^{-2}\log N_n$ within $\frac{1}{4}\log M \pm O(1/n)$.
+\end{proof}
+
+\section{Spectral Machinery and the Exact Three-Cycle Gap on Alternating Groups}
+
+\subsection{Variational definitions and Schreier contraction}
+
+Let $H \le \mathrm{Sym}(\Sigma_n)$ be a finite subgroup with $|H| \ge 2$ and let $S \subset H$ be a nonempty symmetric generating set with $1 \notin S$. The normalized adjacency (transition) operator on $L^2(H, \pi_H)$, where $\pi_H$ is the uniform probability measure on $H$, is $(A_S f)(g) = |S|^{-1} \sum_{s \in S} f(gs)$, with Dirichlet form and second moment
+\[
+\mathcal{E}_{H,S}(f,f) = \frac{1}{2\,|S|\,|H|} \sum_{s \in S} \sum_{g \in H} (f(g) - f(gs))^2, \qquad \|f\|_2^2 = \frac{1}{|H|} \sum_{g \in H} f(g)^2.
+\]
+By symmetry of $S$, $A_S$ is self-adjoint and $\mathcal{E}_{H,S}(f,f) = \|f\|_2^2 - \langle f, A_S f \rangle_{\pi_H}$, so the Rayleigh-quotient spectral gap
+\[
+\gamma(H, S) = \inf\left\{\frac{\mathcal{E}_{H,S}(f,f)}{\|f\|_2^2} : \sum_{g \in H} f(g) = 0,\ f \not\equiv 0\right\}
+\]
+satisfies $\gamma(H, S) = 1 - \lambda_2(H, S)$, where $\lambda_2(H, S) = \sup\{\langle f, A_S f \rangle_{\pi_H} / \|f\|_2^2 : \sum_{g \in H} f(g) = 0,\ f \not\equiv 0\}$; we write $\gamma_n = \gamma(G_n, S_n)$ and define the smallest eigenvalue $\lambda_{\min}(H, S) = \inf_{f \not\equiv 0} \langle f, A_S f \rangle_{\pi_H} / \|f\|_2^2$. The entropy functional and logarithmic Sobolev constant are
+\[
+\mathrm{Ent}_H(f^2) = \frac{1}{|H|} \sum_{g \in H} f(g)^2 \log\left(\frac{f(g)^2}{\|f\|_2^2}\right), \qquad \alpha_{\mathrm{LS}}(H, S) = \inf\left\{\frac{\mathcal{E}_{H,S}(f,f)}{\mathrm{Ent}_H(f^2)} : \mathrm{Ent}_H(f^2) > 0\right\}
+\]
+(with $0 \log 0 = 0$; compare \cite{DSC96}). The non-lazy random walk started at $1$ has $t$-step distribution $\mu_t(g) = |S|^{-1}\sum_{s \in S} \mu_{t-1}(gs^{-1})$ with $\mu_0 = \mathbf{1}_{\{1\}}$, total-variation distance $d_{\mathrm{TV}}(t) = \frac{1}{2}\sum_{g \in H} |\mu_t(g) - |H|^{-1}|$, and mixing time $t_{\mathrm{mix}}(H, S; \varepsilon) = \min\{t \in \mathbb{N} : d_{\mathrm{TV}}(t) \le \varepsilon\}$ \cite{LP17}. Identical formulas define $\gamma(\mathrm{Col}_n, S)$, $\lambda_{\min}(\mathrm{Col}_n, S)$, $\alpha_{\mathrm{LS}}(\mathrm{Col}_n, S)$, and $t_{\mathrm{mix}}(\mathrm{Col}_n, S; \varepsilon)$ for the uniform Schreier walk $c \mapsto c \cdot s$ on $\mathrm{Col}_n$ started at $\kappa_0$.
+
+Because every fiber of the orbit map $\pi_{\mathrm{col}} \colon G_n \to \mathrm{Col}_n$, $g \mapsto \kappa_0 \circ g$, has the same cardinality $|\mathrm{Stab}_{G_n}(\kappa_0)|$, pullback $F \mapsto F \circ \pi_{\mathrm{col}}$ embeds $L^2(\mathrm{Col}_n)$ isometrically and Markov-equivariantly into $L^2(G_n)$, preserving means, second moments, Dirichlet forms, and entropies, while pushforward contracts $L^1$ norms. Hence for every nonempty $S \subset G_n$,
+\[
+\begin{aligned}\gamma(G_n, S) &\le \gamma(\mathrm{Col}_n, S), & \lambda_{\min}(G_n, S) &\le \lambda_{\min}(\mathrm{Col}_n, S), \\ \alpha_{\mathrm{LS}}(G_n, S) &\le \alpha_{\mathrm{LS}}(\mathrm{Col}_n, S), & t_{\mathrm{mix}}(\mathrm{Col}_n, S; \varepsilon) &\le t_{\mathrm{mix}}(G_n, S; \varepsilon).\end{aligned}
+\]
+Thus lower bounds on $\gamma(G_n, S)$ and $\alpha_{\mathrm{LS}}(G_n, S)$ transfer up to $\mathrm{Col}_n$, while upper bounds on $\gamma(\mathrm{Col}_n, S)$ and counting lower bounds on $t_{\mathrm{mix}}(\mathrm{Col}_n, S; \varepsilon)$ transfer immediately down to $G_n$.
+
+\subsection{Elementary proof of the exact three-cycle gap on \texorpdfstring{$A_k$}{A\_k}}
+
+Let $\mathcal{C}_k \subset A_k$ be the conjugacy class of all three-cycles in $\mathrm{Sym}(\{0, \ldots, k-1\})$, of cardinality $|\mathcal{C}_k| = k(k-1)(k-2)/3$.
+
+\begin{theorem}[Exact spectral gap of the uniform three-cycle walk on $A_k$]
+For every $k \ge 3$ and every $f \colon A_k \to \mathbb{R}$ with $\sum_{\sigma \in A_k} f(\sigma) = 0$,
+\[
+\frac{1}{2\,|\mathcal{C}_k|} \sum_{c \in \mathcal{C}_k} \sum_{\sigma \in A_k} (f(\sigma) - f(\sigma c))^2 \ge \frac{3}{k - 1} \sum_{\sigma \in A_k} f(\sigma)^2,
+\]
+and equality holds for the centered point-evaluation test function $f_*(\sigma) = k\,\mathbf{1}_{\{\sigma(0)=0\}} - 1$. Hence the spectral gap of $\mathrm{Cay}(A_k, \mathcal{C}_k)$ is exactly $3/(k-1)$.
+\end{theorem}
+
+\begin{proof}
+For $k = 3$, $A_3 \cong \mathbb{Z}/3\mathbb{Z}$ and $\mathcal{C}_3 = A_3 \setminus \{1\}$ has $|\mathcal{C}_3| = 2$, so for $\sum_\sigma f(\sigma) = 0$ the identity $\frac{1}{2}\sum_{c \in \mathcal{C}_3}\sum_\sigma (f(\sigma) - f(\sigma c))^2 = 3\sum_\sigma f(\sigma)^2$ gives ratio $3/2 = 3/(3-1)$.
+
+Assume now $k = m + 1 \ge 4$ ($m \ge 3$) and that the lower bound holds for $A_m$. For each pair $(i, j) \in \{0, \ldots, m\}^2$, let $H_{i,j} = \{\sigma \in A_{m+1} : \sigma(i) = j\}$ of cardinality $|A_m| = m!/2$, and let $P_i f(\sigma) = |A_m|^{-1} \sum_{\tau \in H_{i,\sigma(i)}} f(\tau) = a_{i,\sigma(i)}$ be the conditional expectation given $\sigma(i)$. Then $f - P_i f$ has zero mean on every coset $H_{i,j}$, and restricting to those three-cycles $c \in \mathcal{C}_{m+1}$ with $c(i) = i$ (which form a copy of $\mathcal{C}_m$ of size $m(m-1)(m-2)/3$) yields by the induction hypothesis
+\[
+\begin{aligned}\frac{1}{2} \sum_{c \in \mathcal{C}_{m+1},\, c(i)=i} \sum_{\sigma \in A_{m+1}} (f(\sigma) - f(\sigma c))^2 &\ge \frac{3}{m - 1} \cdot |\mathcal{C}_m| \sum_{\sigma \in A_{m+1}} (f(\sigma) - P_i f(\sigma))^2 \\ &= m(m-2)\left(\|f\|^2 - \|P_i f\|^2\right),\end{aligned}
+\]
+where $\|h\|^2 = \sum_{\sigma \in A_{m+1}} h(\sigma)^2$. Each three-cycle $c \in \mathcal{C}_{m+1}$ moves $3$ points and fixes exactly $(m + 1) - 3 = m - 2$ points $i$, so summing over all $i \in \{0, \ldots, m\}$ produces
+\[
+(m - 2) \cdot \frac{1}{2} \sum_{c \in \mathcal{C}_{m+1}} \sum_{\sigma \in A_{m+1}} (f(\sigma) - f(\sigma c))^2 \ge m(m - 2)\left((m + 1)\|f\|^2 - \sum_{i=0}^m \|P_i f\|^2\right).
+\]
+It remains to prove the projection inequality $\sum_{i=0}^m \|P_i f\|^2 \le \frac{m + 1}{m} \|f\|^2$, since dividing by $m - 2 > 0$ and substituting $(m+1) - (m+1)/m = (m^2-1)/m$ then gives $\frac{1}{2}\sum_{c,\sigma} (f(\sigma) - f(\sigma c))^2 \ge (m^2 - 1)\|f\|^2 = \frac{3}{m}\,|\mathcal{C}_{m+1}|\,\|f\|^2$. To prove $\sum_i \|P_i f\|^2 \le \frac{m+1}{m}\|f\|^2$, expand the nonnegative $L^2$ norm of $f - \frac{m}{m+1}\sum_{i=0}^m P_i f$. Because $\sum_\sigma f(\sigma) = 0$, every row and column of the $(m+1) \times (m+1)$ matrix $(a_{i,j})$ sums to $0$. For $i_1 \ne i_2$ and $j_1 \ne j_2$, $|H_{i_1,j_1} \cap H_{i_2,j_2}| = (m-1)!/2 = |A_m|/m$ (since $m \ge 3$ leaves at least two points to adjust parity), while $H_{i_1,j} \cap H_{i_2,j} = \emptyset$. Therefore
+\[
+\begin{aligned}\sum_{i_1 \ne i_2} \langle P_{i_1} f, P_{i_2} f \rangle &= \frac{|A_m|}{m} \sum_{i_1 \ne i_2} \sum_{j_1 \ne j_2} a_{i_1,j_1} a_{i_2,j_2} \\ &= -\frac{|A_m|}{m} \sum_{i_1 \ne i_2} \sum_j a_{i_1,j} a_{i_2,j} = \frac{|A_m|}{m} \sum_{i,j} a_{i,j}^2 = \frac{1}{m} \sum_{i=0}^m \|P_i f\|^2,\end{aligned}
+\]
+whence $\|\sum_{i=0}^m P_i f\|^2 = \frac{m+1}{m}\sum_{i=0}^m \|P_i f\|^2$, and $0 \le \|f - \frac{m}{m+1}\sum_i P_i f\|^2 = \|f\|^2 - \frac{m}{m+1}\sum_i \|P_i f\|^2$, as claimed.
+
+For attainment, $f_*(\sigma) = k\,\mathbf{1}_{\{\sigma(0)=0\}} - 1$ has zero mean, $\|f_*\|^2 = (k-1)\,|A_k|$, and $f_*(\sigma) - f_*(\sigma c)$ is nonzero only when $0$ and $c(0)$ differ, giving $\frac{1}{2}\sum_{c,\sigma} (f_*(\sigma) - f_*(\sigma c))^2 = \frac{3}{k-1}\,|\mathcal{C}_k|\,\|f_*\|^2$.
+\end{proof}
+
+\subsection{Orientation hyperplanes and the unified normal-chain extension lemma}
+
+We record the companion exact gaps for the two abelian orientation factors (proved directly by discrete Fourier decomposition without external libraries):
+
+\begin{itemize}[leftmargin=1.6em]
+\item On the zero-sum corner-twist group $T_q = \{w \in (\mathbb{Z}/3\mathbb{Z})^q : \sum_i w_i = 0\}$ ($q \ge 2$) under all $q(q-1)$ opposite two-twists $e_i - e_j$ ($i \ne j$), every zero-mean function satisfies $\frac{1}{2}\sum_{i \ne j}\sum_{w \in T_q} (f(w) - f(w + e_i - e_j))^2 \ge 3q \sum_{w \in T_q} f(w)^2$ (normalized gap $3/(q-1)$, equal to $3/7$ at $q = 8$).
+\item On the even-weight midge-flip group $F_q = \{b \in (\mathbb{Z}/2\mathbb{Z})^q : \sum_i b_i = 0\}$ ($q \ge 2$) under all $\binom{q}{2}$ two-flips $e_i + e_j$ ($i < j$), every zero-mean function satisfies $\frac{1}{2}\sum_{i<j}\sum_{b \in F_q} (f(b) - f(b + e_i + e_j))^2 \ge q \sum_{b \in F_q} f(b)^2$ (normalized gap $2/(q-1) \ge 2/q$, used at $q = 12$).
+\item On the slice-parity hypercube $(\mathbb{Z}/2\mathbb{Z})^d$ under the $d$ coordinate flips $e_r$ (each realized with multiplicity $12$ by the $12$ quarter-turns in $S_n^{\mathrm{s,QTM}}$ at depth $r$), discrete Walsh-Fourier induction yields $\sum_v f(v)^2 \le \frac{1}{24} \cdot \frac{1}{2}\sum_{r,m}\sum_v (f(v) - f(v + e_r))^2$.
+\end{itemize}
+
+To propagate both the uniform unnormalized spectral gap and the logarithmic Sobolev constant up a normal chain $\{1\} = K_0 \trianglelefteq K_1 \trianglelefteq \ldots \trianglelefteq K_N = G_n$ where each $K_j$ is normal in the ambient group $G_n$ (not merely in $K_{j+1}$), write the unnormalized quarter-turn Dirichlet form and $K$-coset entropy as
+\[
+\begin{gathered}\mathcal{D}_n(f) = \frac{1}{2} \sum_{s \in S_n^{\mathrm{s,QTM}}} \sum_{g \in G_n} (f(g) - f(gs))^2, \\ \mathrm{Ent}_K(f^2)(g) = \frac{1}{|K|} \sum_{k \in K} f(gk)^2 \log\left(\frac{f(gk)^2}{|K|^{-1}\sum_{k' \in K} f(gk')^2}\right).\end{gathered}
+\]
+
+\begin{lemma}[Simultaneous normal-chain spectral-gap and entropy extension]
+Let $K_1 \le K_2 \le G_n$ with both $K_1$ and $K_2$ normal in $G_n$ and finite quotient $Q = K_2/K_1$ of size $|Q| \ge 2$. Suppose there is a constant $C_Q \in [0, 276]$ such that every right-$K_1$-invariant function $h \colon G_n \to \mathbb{R}$ having zero mean on each left $K_2$-coset satisfies $\sum_{g \in G_n} h(g)^2 \le C_Q\,\mathcal{D}_n(h)$. If
+(i) $\sum_{g \in G_n} f(g)^2 \le 276\,\mathcal{D}_n(f)$ for every $f$ having zero mean on each left $K_1$-coset, and
+(ii) $\sum_{g \in G_n} \mathrm{Ent}_{K_1}(f^2)(g) \le L_1\,\mathcal{D}_n(f)$ for every $f \colon G_n \to \mathbb{R}$,
+then (i) holds for every $f$ having zero mean on each left $K_2$-coset (with the same constant $276$, no addition), and (ii) holds on $K_2$ with the additive constant $L_2 = L_1 + (12 + 4\log |Q|)\,C_Q$.
+\end{lemma}
+
+\begin{proof}
+For (i), define the $K_1$-coset average $(\Pi_1 f)(g) = |K_1|^{-1}\sum_{u \in K_1} f(gu)$. Then $f = (f - \Pi_1 f) + \Pi_1 f$ is orthogonal in $L^2(G_n)$. Critically, because $K_1 \trianglelefteq G_n$, right multiplication by every $s \in S_n^{\mathrm{s,QTM}}$ commutes with $\Pi_1$: $(\Pi_1 f)(gs) = |K_1|^{-1}\sum_{u \in K_1} f(g(sus^{-1})s) = |K_1|^{-1}\sum_{u' \in K_1} f(gu's)$, so $\mathcal{D}_n(f) = \mathcal{D}_n(f - \Pi_1 f) + \mathcal{D}_n(\Pi_1 f)$ splits orthogonally without loss. Applying the induction hypothesis to $f - \Pi_1 f$ and the quotient bound $C_Q \le 276$ to $\Pi_1 f$ yields $\|f\|^2 = \|f - \Pi_1 f\|^2 + \|\Pi_1 f\|^2 \le 276\,\mathcal{D}_n(f - \Pi_1 f) + C_Q\,\mathcal{D}_n(\Pi_1 f) \le 276\,\mathcal{D}_n(f)$.
+
+For (ii), set $R(g) = (|K_1|^{-1}\sum_{u \in K_1} f(gu)^2)^{1/2} \ge 0$. Algebraic decomposition of the logarithm gives the conditional entropy chain rule
+\[
+\mathrm{Ent}_{K_2}(f^2)(g) = \frac{1}{|K_2|} \sum_{k \in K_2} \mathrm{Ent}_{K_1}(f^2)(gk) + \mathrm{Ent}_{K_2}(R^2)(g).
+\]
+Summing the first term over $g \in G_n$ gives $\sum_{g \in G_n} \mathrm{Ent}_{K_1}(f^2)(g) \le L_1\,\mathcal{D}_n(f)$. On each $K_2$-coset, $R$ factors through the $|Q|$-point uniform space $Q$; applying the elementary universal finite-space logarithmic Sobolev inequality $\mathrm{Ent}_Q(\psi^2) \le (12 + 4\log |Q|)\,\mathrm{Var}_Q(|\psi|)$ (proved from concavity and Diaconis-Saloff-Coste \cite[Theorem~A.1]{DSC96} for all $|Q| \ge 2$) yields $\sum_{g \in G_n} \mathrm{Ent}_{K_2}(R^2)(g) \le (12 + 4\log |Q|)\sum_{g \in G_n} (R(g) - \Pi_2 R(g))^2$. Since $R - \Pi_2 R$ is right-$K_1$-invariant and zero-mean on left $K_2$-cosets, the hypothesis bounds its squared norm by $C_Q\,\mathcal{D}_n(R - \Pi_2 R) \le C_Q\,\mathcal{D}_n(R)$. Finally, by $K_1 \trianglelefteq G_n$ and the Minkowski triangle inequality for Euclidean norms on $K_1$, $(R(g) - R(gs))^2 \le |K_1|^{-1}\sum_{u \in K_1} (f(gu) - f(gus))^2$, so summing over $g \in G_n$ gives $\mathcal{D}_n(R) \le \mathcal{D}_n(f)$. Adding the two contributions proves (ii) with $L_2 = L_1 + (12 + 4\log |Q|)\,C_Q$.
+\end{proof}
+
+\section{Chiral Depth-Shell Averaging and Universal \texorpdfstring{$\Theta(1/n)$}{Theta(1/n)} Closure}
+
+\subsection{Lower bounds via \texorpdfstring{$\mathrm{SO}_3(\mathbb{Z})$}{SO\_3(Z)} shell averaging}
+
+The central reason $C_Q$ remains $O(1)$ independently of $n$ on every single orbit in the normal chain is chiral $\mathrm{SO}_3(\mathbb{Z})$ averaging across the $12$ quarter-turns of each fixed shell depth $r$. Let $w = c_1 \ldots c_\ell$ be a symbolic word of length $\ell \le L$ supported on $t \in \{1,2,3\}$ distinct shells $r_0 = 0 < r_1 < r_{t-1}$ with at most $M$ letters on each shell, and let $z = \mathrm{eval}_{r_0,\ldots}(w) \in G_n$. For every $\rho \in \mathrm{SO}_3(\mathbb{Z})$, Cauchy-Schwarz along the word $\rho z \rho^{-1} = \prod_{j=1}^\ell (\rho s_j \rho^{-1})$ gives
+\[
+\sum_{g \in G_n} (h(g) - h(g\,\rho z \rho^{-1}))^2 \le L \sum_{j=1}^\ell \sum_{g \in G_n} (h(g) - h(g\,\rho s_j \rho^{-1}))^2.
+\]
+As $\rho$ ranges over all $24$ rotations of $\mathrm{SO}_3(\mathbb{Z})$, for each fixed quarter-turn $s_j \in S_n^{\mathrm{s,QTM}}$ at depth $r$, the conjugate $\rho s_j \rho^{-1}$ visits every single one of the $12$ quarter-turns at depth $r$ exactly $24/12 = 2$ times. Summing over $\rho \in \mathrm{SO}_3(\mathbb{Z})$ and grouping by the injective shell indices therefore yields the dimension-free comparison
+\[
+\sum_{\rho \in \mathrm{SO}_3(\mathbb{Z})} \sum_{g \in G_n} (h(g) - h(g\,\rho z \rho^{-1}))^2 \le 2 L M \sum_{r=0}^{d-1} \sum_{m=0}^{11} \sum_{g \in G_n} (h(g) - h(g\,s_{r,m}))^2 = 4 L M\,\mathcal{D}_n(h).
+\]
+Now let $Q = A_k$ ($k \in \{8, 12, 24\}$, so $k \mid 24$ with $\mathrm{SO}_3(\mathbb{Z})$ point-stabilizer size $24/k$) be one of the orbit quotients $K_2/K_1$. For each ordered three-cycle $(i_0, i_1, i_2)$ on $\{0, \ldots, k-1\}$, choose $\rho \in \mathrm{SO}_3(\mathbb{Z})$ sending $0$ to $i_0$ (there are $24/k$ such $\rho$), pull back $(i_1, i_2)$ by $\rho^{-1}$, and realize the resulting three-cycle fixing $0$ by one of our $w_0$-conjugates of length $\le L$ and max shell count $\le M$. By $\mathrm{SO}_3(\mathbb{Z})$-equivariance of the orbit family (for $\mathcal{O}_{r,s}^-$, we use that $\rho \in \mathrm{SO}_3(\mathbb{Z})$ conjugates $\rho_z$ to a coordinate-plane reflection differing from $\rho_z$ by an even rotation), the conjugate $\rho z \rho^{-1}$ lies in $K_2$, fixes all orbits above $K_2$, and induces $(i_0, i_1, i_2)$ on $Q = A_k$. As $(j_1, j_2)$ ranges over all $(k-1)(k-2)$ ordered pairs of distinct elements of $\{0, \ldots, k-1\} \setminus \{0\}$ and $\rho$ ranges over $\mathrm{SO}_3(\mathbb{Z})$, every three-cycle in $\mathcal{C}_k$ has three cyclic presentations $(a, b, c)$ and $24/k$ choices of $\rho$ with $\rho(0) = a$, so each element of $\mathcal{C}_k$ is covered with uniform multiplicity $3 \cdot (24/k) = 72/k$. Since $|\mathcal{C}_k| = k(k-1)(k-2)/3$, Theorem~3.1 gives $2 \cdot \frac{3}{k-1}\,|\mathcal{C}_k| = 2k(k-2)$ on each $K_2$-coset; multiplying by $72/k$ and summing the $(k-1)(k-2)$ orbit bounds above gives
+\[
+144(k - 2)\,\|h\|^2 = \frac{72}{k} \cdot 2k(k - 2)\,\|h\|^2 \le 4 L M (k - 1)(k - 2)\,\mathcal{D}_n(h).
+\]
+Dividing by $4(k - 2) > 0$ yields the universal comparison constant
+\[
+C_{A_k} = \frac{(k - 1)\,L\,M}{36}.
+\]
+Substituting $(k, L, M)$ from the table in Section~2.2 yields $23 \cdot 22 \cdot 12 / 36 = 506/3$ for $\mathcal{O}_{r,s}^\pm$, $23 \cdot 24 \cdot 14 / 36 = 644/3$ for $\mathcal{X}_r$, $23 \cdot 20 \cdot 10 / 36 = 1150/9$ for $\mathcal{P}_r$, $23 \cdot 24 \cdot 18 / 36 = 276$ for $\mathcal{W}_r$, $11 \cdot 26^2 / 36 = 1859/9$ for midge $A_{12}$, and $7 \cdot 20^2 / 36 = 700/9$ for corner $A_8$. Analogous $\mathrm{SO}_3(\mathbb{Z})$-orbit averaging over the $7$ opposite two-twists from corner $5$ gives $C_{\mathrm{ct}} = 2 \cdot 22^2 / 9 = 968/9$ (via the $3q = 24$ gap on $(\mathbb{Z}/3\mathbb{Z})^7$), and over the $11$ two-flips from midge $2$ gives $C_{\mathrm{mf}} = 22^2 / 2 = 242$ (via the gap on $(\mathbb{Z}/2\mathbb{Z})^{11}$). Every single factor satisfies $C_Q \le 276$, so Lemma~3.2 gives $\|f\|^2 \le 276\,\mathcal{D}_n(f)$ for all zero-mean $f \colon G_n \to \mathbb{R}$ and all $n \ge 2$.
+
+Dividing by $|S_n^{\mathrm{s,QTM}}| = 12d \le 6n$ yields $\gamma(G_n, S_n^{\mathrm{s,QTM}}) \ge 1/(3312d) \ge 1/(1656n)$, and monotonicity $S_n^{\mathrm{s,QTM}} \subset S_n$ with $|S_n| = 18d \le 9n$ yields $\gamma_n \ge 1/(4968d) \ge 1/(2484n)$. For wide moves, writing each inner slice quarter-turn as $\omega_{r+1}\omega_r^{-1}$ of length $2$ and applying Cauchy-Schwarz yields $\mathcal{D}_n(f) \le 4\,\mathcal{D}_n^{\mathrm{w,QTM}}(f)$, losing only a factor of $4$ and giving $1/(6624n)$ in wide QTM and $1/(9936n)$ in wide HTM. For all-slice moves when $n = 2d+1$ is odd, orthogonal decomposition across $G_n \trianglelefteq G_n^{\mathrm{all}}$ (where the quotient $\mathrm{SO}_3(\mathbb{Z})$ has diameter $3$ and max letter multiplicity $2$ in its $6$ axis quarter-turns, giving $C_{\mathrm{SO}_3} = 6 \le 276$) preserves the constant $276$ verbatim and gives $1/(1656n)$ in all-slice QTM and $1/(2484n)$ in all-slice HTM.
+
+\subsection{Pointwise color-harmonic eigenfunctions and upper bounds}
+
+All ten upper bounds follow from a single exact eigenfunction mechanism requiring no two-point covariance calculation. Let $\mathcal{O} = \{p_0, \ldots, p_{23}\} \subset \Sigma_n$ be a $24$-sticker $G_n$-transitive orbit preserved by a symmetric move set $S \subset G_n$, and let $v \in \mathbb{R}^{24}$ be a nonzero vector with $\sum_{i=0}^{23} v_i = 0$ satisfying the $24$-point Schreier Laplacian eigenvalue identity $\sum_{s \in S} (v_j - v_{s^{-1}(j)}) = \Gamma\,v_j$ for every $j \in \{0, \ldots, 23\}$. Define $F \colon \mathrm{Col}_n \to \mathbb{R}$ by
+\[
+F(c) = \sum_{i=0}^{23} v_i\,\mathbf{1}_{\{c(p_i) = 0\}}.
+\]
+Transitivity of $G_n$ on $\mathcal{O}$ guarantees that $\mathbb{P}_{c \in \mathrm{Col}_n}(c(p_i) = 0)$ is independent of $i$, so $\sum_{c \in \mathrm{Col}_n} F(c) = 0$. Reindexing each term $F(c \cdot s) = \sum_i v_i\,\mathbf{1}_{\{c(s(p_i)) = 0\}} = \sum_j v_{s^{-1}(j)}\,\mathbf{1}_{\{c(p_j) = 0\}}$ shows that $\sum_{s \in S} (F(c) - F(c \cdot s)) = \Gamma\,F(c)$ holds \emph{pointwise} for every $c \in \mathrm{Col}_n$, so $F$ is an exact eigenfunction of $A_S$ on $\mathrm{Col}_n$ with eigenvalue $1 - \Gamma/|S|$ whenever $F(\kappa_0) = \sum_{i : \kappa_0(p_i)=0} v_i \ne 0$.
+
+Three explicit zero-mean test vectors achieve sharp eigenvalues across all ten models:
+
+\begin{itemize}[leftmargin=1.6em]
+\item The \textbf{axis quadrupole} $v^{\mathrm{quad}}(p) = +2$ if $|p_0| = n$ and $-1$ otherwise ($F(\kappa_0) = 8 \ne 0$), which is invariant under all $x$-face turns and under all $y$- and $z$-face half-turns, yielding exact eigenvalue $\Gamma = 6$ on the $24$ corner stickers under $S_n$ (so $\gamma(\mathrm{Col}_n, S_n) \le 6/(18d) = 1/(3d)$, equal to $2/(3n)$ for even $n = 2d$) and under $S_n^{\mathrm{a,HTM}}$ (giving $6/(9n) = 2/(3n)$ for all $n \ge 2$), as well as $\Gamma = 6$ on the innermost diagonal center orbit $\mathcal{X}_{d-1}$ under $S_n^{\mathrm{w,HTM}}$ for even $n = 2d \ge 4$ (where wide turns of depth $w < d$ rotate each face in place and preserve $v^{\mathrm{quad}}$, while depth-$d$ wide turns give $\Gamma = 6$, yielding $6/(18d) = 2/(3n)$).
+\item The \textbf{axis dipole} $v^{\mathrm{dip}}(p) = +1$ if $p_0 = +n$, $-1$ if $p_0 = -n$, and $0$ otherwise ($F(\kappa_0) = -4 \ne 0$), which achieves $\Gamma = 4$ on corners under $S_n^{\mathrm{s,QTM}}$ and $S_n^{\mathrm{a,QTM}}$ (giving $4/(12d) = 1/(3d)$ and $4/(6n) = 2/(3n)$), $\Gamma = 4$ on $\mathcal{X}_{d-1}$ under $S_n^{\mathrm{w,QTM}}$ for even $n \ge 4$ (giving $4/(12d) = 2/(3n)$), and $\Gamma = 4$ (wide HTM) and $\Gamma = 2$ (wide QTM) on the innermost plus-center orbit $\mathcal{P}_{d-1}$ for odd $n = 2d+1 \ge 5$ (giving $4/(18d) = 4/(9(n-1)) \le 5/(9n) < 2/(3n)$ and $2/(12d) = 1/(3(n-1)) \le 5/(12n) < 2/(3n)$). For $d = 1$ ($n \in \{2,3\}$), wide moves coincide with slice moves.
+\item The \textbf{equatorial midge orientation vector} $v^{\mathrm{eq}}(p) = -1$ if $|p_2| = n$, $0$ if $p_2 = 0$, and $+1$ otherwise ($F(\kappa_0) = 2 \ne 0$) on the $24$ midge stickers $\mathcal{O}_{\mathrm{mid}}$ for every odd $n = 2d+1 \ge 3$. Because every $z$-face turn and every $x$- or $y$-face half-turn preserves $|p_2|$ while each non-equatorial midge sticker is moved to $p_2 = 0$ by the two quarter-turns of its unique other incident face (and each equatorial $p_2 = 0$ midge sticker has one quarter-turn image with $v^{\mathrm{eq}} = +1$ and one with $v^{\mathrm{eq}} = -1$), $v^{\mathrm{eq}}$ achieves exact eigenvalue $\Gamma = 2$ in both slice HTM and slice QTM, giving $\gamma_n \le \gamma(\mathrm{Col}_n, S_n) \le 2/(18d) = 2/(9(n-1)) \le 1/(3n)$ (equal to $1/9$ at $n = 3$, strict $< 1/(3n)$ for all odd $n \ge 5$) and $\gamma(G_n, S_n^{\mathrm{s,QTM}}) \le \gamma(\mathrm{Col}_n, S_n^{\mathrm{s,QTM}}) \le 2/(12d) = 1/(3(n-1))$ (equal to $1/6$ at $n = 3$).
+\end{itemize}
+
+Combining Section~4.1, Section~4.2, and Schreier transfer establishes our three spectral-gap theorems.
+
+\begin{theorem}[Explicit two-sided bounds on $\gamma_n$]
+For every $n \ge 2$, $1/(2484n) \le \gamma_n \le 2/(3n)$. Moreover, for every odd $n \ge 3$, $\gamma_n \le 2/(9(n-1)) \le 1/(3n)$.
+\end{theorem}
+
+\begin{theorem}[Resolution of MathOverflow question 438553]
+There exist positive constants $0 < c_1 \le c_2$ (explicitly $c_1 = 1/2484$ and $c_2 = 2/3$) such that $c_1/n \le \gamma_n \le c_2/n$ for every $n \ge 2$. In particular, $\lim_{n \to \infty} \gamma_n = 0$.
+\emph{Theorem~4.3 (Universal $\Theta(1/n)$ closure across all ten models). For every $n \ge 2$, the spectral gaps of all six Singmaster Cayley walks and all four fixed-center six-color Schreier walks satisfy $\gamma(G_n, S) \le \gamma(\mathrm{Col}_n, S)$ and lie between the uniform lower and upper bounds below (with the rightmost column recording the sharper odd-$n \ge 3$ upper bounds from Section~4.2, each at most $2/(3n)$):}
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{Explicit two-sided spectral-gap bounds across all six generalized Singmaster Cayley walks and all four fixed-center six-color Schreier walks.}
+\label{tab:ten-models}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Model & Group / space & Degree & Lower ($n \ge 2$) & Upper ($n \ge 2$) & Odd $n \ge 3$ upper \\
+\midrule
+Slice HTM & $G_n$ and $\mathrm{Col}_n$ & $18d$ & $1/(2484n)$ & $2/(3n)$ & $2/(9(n-1))$ \\
+Slice QTM & $G_n$ and $\mathrm{Col}_n$ & $12d$ & $1/(1656n)$ & $2/(3n)$ & $1/(3(n-1))$ \\
+Wide HTM & $G_n$ and $\mathrm{Col}_n$ & $18d$ & $1/(9936n)$ & $2/(3n)$ & $4/(9(n-1))$ \\
+Wide QTM & $G_n$ and $\mathrm{Col}_n$ & $12d$ & $1/(6624n)$ & $2/(3n)$ & $1/(3(n-1))$ \\
+All-slice HTM & $G_n^{\mathrm{all}}$ & $9n$ & $1/(2484n)$ & $2/(3n)$ & $2/(3n)$ \\
+All-slice QTM & $G_n^{\mathrm{all}}$ & $6n$ & $1/(1656n)$ & $2/(3n)$ & $2/(3n)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Projective Cube Towers, Thermodynamic Limits, and Lower Spectrum}
+
+\subsection{Slice deletion, central-cross deletion, and thermodynamic limits}
+
+The generalized Rubik's cubes assemble into two coupled projective towers, one of even size $\ldots \twoheadrightarrow G_6 \twoheadrightarrow G_4 \twoheadrightarrow G_2$ and one of odd size $\ldots \twoheadrightarrow G_7 \twoheadrightarrow G_5 \twoheadrightarrow G_3$, bridged at every level $d \ge 1$ by a cross-parity projection $G_{2d+1} \twoheadrightarrow G_{2d}$. For $\delta \in \{1, 2\}$, define the strictly increasing odd coordinate shift $\varsigma_\delta \colon \mathbb{Z} \to \mathbb{Z}$ by $\varsigma_\delta(x) = x + \delta$ if $x > 0$, $\varsigma_\delta(x) = x - \delta$ if $x < 0$, and $\varsigma_\delta(0) = 0$. When $\delta = 2$ (any $n \ge 2$) or when $\delta = 1$ and $n = 2d$ is even (so no sticker of $\Sigma_{2d}$ has a zero coordinate), applying $\varsigma_\delta$ coordinatewise defines an injective, color-preserving embedding $\iota_{n,\delta} \colon \Sigma_n \hookrightarrow \Sigma_{n+\delta}$ satisfying $\varsigma_\delta(\pm n) = \pm(n+\delta)$ and $\varsigma_\delta(\pm\delta_n(r)) = \pm\delta_{n+\delta}(r)$ for all $0 \le r < d$. Because $\varsigma_\delta$ is odd, it commutes with every axis rotation $R_a$. Consequently, every slice turn of $\Sigma_{n+\delta}$ at depth $r < d$ restricts on $\iota_{n,\delta}(\Sigma_n)$ to the corresponding slice turn of $\Sigma_n$ at depth $r$, whereas (for $\delta = 2$) the newly inserted innermost slice turns at depth $r = d$ fix $\iota_{n,\delta}(\Sigma_n)$ pointwise (their coordinates $\pm\delta_{n+2}(d)$ equal $\pm 1$ for even $n$ and $\pm 2$ for odd $n$, lying strictly inside $\varsigma_2(\Sigma_n)$ apart from $0$).
+
+Restriction to $\iota_{n,\delta}(\Sigma_n)$ therefore defines a surjective group homomorphism $\pi_{n,\delta} \colon G_{n+\delta} \twoheadrightarrow G_n$ and a compatible surjective color restriction $\bar{\pi}_{n,\delta} \colon \mathrm{Col}_{n+\delta} \twoheadrightarrow \mathrm{Col}_n$, $c \mapsto c \circ \iota_{n,\delta}$, with uniform fibers. Pulling back any zero-mean test function from $G_n$ to $G_{n+\delta}$ (or from $\mathrm{Col}_n$ to $\mathrm{Col}_{n+\delta}$) preserves the second moment and preserves the \emph{unnormalized} Dirichlet form $|S|\,\mathcal{E}(f,f)$ identically, since the inserted depth-$d$ slice turns act trivially on pulled-back functions. Canceling the common degree prefactor $18$ (in HTM) or $12$ (in QTM) yields:
+
+\begin{theorem}[Projective monotonicity and positive thermodynamic gap limits]
+The following hold in both the slice half-turn metric ($S_n$) and the slice quarter-turn metric ($S_n^{\mathrm{s,QTM}}$):
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2em]
+\item (Same-parity monotonicity.) For every $n \ge 2$ with $d = \lfloor n/2 \rfloor$ and $S \in \{S_\bullet, S_\bullet^{\mathrm{s,QTM}}\}$, $(d+1)\,\gamma(G_{n+2}, S_{n+2}) \le d\,\gamma(G_n, S_n)$ and $(d+1)\,\gamma(\mathrm{Col}_{n+2}, S_{n+2}) \le d\,\gamma(\mathrm{Col}_n, S_n)$.
+\item (Cross-parity domination.) For every $d \ge 1$ and $S \in \{S_\bullet, S_\bullet^{\mathrm{s,QTM}}\}$, $\gamma(G_{2d+1}, S_{2d+1}) \le \gamma(G_{2d}, S_{2d})$ and $\gamma(\mathrm{Col}_{2d+1}, S_{2d+1}) \le \gamma(\mathrm{Col}_{2d}, S_{2d})$.
+\item (Rescaled thermodynamic limits.) There exist real constants $L_{\mathrm{odd}}$, $L_{\mathrm{even}}$, $L_{\mathrm{odd}}^{\mathrm{col}}$, $L_{\mathrm{even}}^{\mathrm{col}}$ and $Q_{\mathrm{odd}}$, $Q_{\mathrm{even}}$, $Q_{\mathrm{odd}}^{\mathrm{col}}$, $Q_{\mathrm{even}}^{\mathrm{col}}$ such that as $d \to \infty$,
+\[
+\begin{aligned}(2d)\,\gamma_{2d} &\to L_{\mathrm{even}}, & (2d+1)\,\gamma_{2d+1} &\to L_{\mathrm{odd}}, \\ (2d)\,\gamma(\mathrm{Col}_{2d}, S_{2d}) &\to L_{\mathrm{even}}^{\mathrm{col}}, & (2d+1)\,\gamma(\mathrm{Col}_{2d+1}, S_{2d+1}) &\to L_{\mathrm{odd}}^{\mathrm{col}},\end{aligned}
+\]
+with $1/2484 \le L_{\mathrm{odd}} \le L_{\mathrm{even}} \le 2/3$, $L_{\mathrm{odd}} \le L_{\mathrm{odd}}^{\mathrm{col}} \le 2/9$, $L_{\mathrm{even}} \le L_{\mathrm{even}}^{\mathrm{col}} \le 2/3$, and $L_{\mathrm{odd}}^{\mathrm{col}} \le L_{\mathrm{even}}^{\mathrm{col}}$; and analogously in the slice quarter-turn metric with $1/1656 \le Q_{\mathrm{odd}} \le Q_{\mathrm{even}} \le 2/3$, $Q_{\mathrm{odd}} \le Q_{\mathrm{odd}}^{\mathrm{col}} \le 1/3$, $Q_{\mathrm{even}} \le Q_{\mathrm{even}}^{\mathrm{col}} \le 2/3$, and $Q_{\mathrm{odd}}^{\mathrm{col}} \le Q_{\mathrm{even}}^{\mathrm{col}}$.
+\end{enumerate}
+
+\end{theorem}
+
+\begin{proof}
+Parts (1) and (2) follow directly from pullback along $\pi_{n,2}$, $\bar{\pi}_{n,2}$ and $\pi_{2d,1}$, $\bar{\pi}_{2d,1}$. By (1) and the lower bounds $2d\,\gamma_n \ge 1/2484$ (HTM) and $2d\,\gamma(G_n, S_n^{\mathrm{s,QTM}}) \ge 1/1656$ (QTM) from Section~4.1, each sequence $u_d = 2d\,\gamma_\bullet$ is nonincreasing and bounded below, hence converges to its infimum $\inf_{d \ge 1} u_d$. For odd indices, $(2d+1)\,\gamma_{2d+1} = (1 + (2d)^{-1})\,u_d$ converges to the same limit. The upper bounds follow from $u_1$ at $n = 2$ ($2/3$) and $n = 3$ ($2/9$ in HTM, $1/3$ in QTM), while $L_{\mathrm{odd}} \le L_{\mathrm{even}}$ and $L_{\mathrm{odd}}^{\mathrm{col}} \le L_{\mathrm{even}}^{\mathrm{col}}$ pass to the limit from (2).
+\end{proof}
+
+\subsection{Exact lower-spectrum dichotomy}
+
+\begin{theorem}[Exact smallest eigenvalue across all $n \ge 2$]
+For every $n \ge 2$,
+\[
+\lambda_{\min}(G_n, S_n) = \lambda_{\min}(\mathrm{Col}_n, S_n) = \lambda_{\min}(G_n, S_n^{\mathrm{w,HTM}}) = \lambda_{\min}(\mathrm{Col}_n, S_n^{\mathrm{w,HTM}}) = -\frac{1}{3},
+\]
+\[
+\lambda_{\min}(G_n, S_n^{\mathrm{s,QTM}}) = \lambda_{\min}(\mathrm{Col}_n, S_n^{\mathrm{s,QTM}}) = \lambda_{\min}(G_n, S_n^{\mathrm{w,QTM}}) = \lambda_{\min}(\mathrm{Col}_n, S_n^{\mathrm{w,QTM}}) = -1.
+\]
+\end{theorem}
+
+\begin{proof}
+Both $S_n$ and $S_n^{\mathrm{w,HTM}}$ partition into $6d$ disjoint triples $\{\sigma, \sigma^2, \sigma^3\}$ with $\sigma^4 = 1$. For each such $\sigma$ and any $f \colon G_n \to \mathbb{R}$, shift invariance along $\langle \sigma \rangle$ yields $0 \le \sum_{g \in G_n} (\sum_{j=0}^3 f(g\sigma^j))^2 = 4\sum_{j=0}^3 \sum_{g \in G_n} f(g) f(g\sigma^j)$, so $\sum_{e=1}^3 \sum_g f(g) f(g\sigma^e) \ge -\sum_g f(g)^2$. Summing over the $6d$ triples and dividing by $18d$ gives $\lambda_{\min}(G_n, S) \ge -1/3$ for $S \in \{S_n, S_n^{\mathrm{w,HTM}}\}$, while $0 \le \sum_g (f(g) + f(gs))^2$ trivially gives $\lambda_{\min}(G_n, S) \ge -1$ for $S \in \{S_n^{\mathrm{s,QTM}}, S_n^{\mathrm{w,QTM}}\}$.
+
+For matching upper bounds on $\mathrm{Col}_n$ (which force equality on both $G_n$ and $\mathrm{Col}_n$ by Schreier transfer $\lambda_{\min}(G_n, S) \le \lambda_{\min}(\mathrm{Col}_n, S)$), define two multiplicative characters $\chi_{\mathrm{slice}}, \chi_{\mathrm{wide}} \colon G_n \to \{\pm 1\}$ from the slice-parity map $\varpi_n$ by $\chi_{\mathrm{slice}}(g) = \prod_{r=0}^{d-1} (-1)^{\varpi_n(g)_r}$ and $\chi_{\mathrm{wide}}(g) = (-1)^{\varpi_n(g)_0}$. Because $\mathrm{Stab}_{G_n}(\kappa_0) \le K_{\mathrm{cent}} \le \ker \varpi_n$ (corners and wings are color-distinguishable), both characters are constant on $\mathrm{Stab}_{G_n}(\kappa_0)$-cosets and descend unambiguously to nonzero functions on $\mathrm{Col}_n$. Every fundamental slice quarter-turn satisfies $\chi_{\mathrm{slice}}(\sigma) = -1$ and every fundamental wide quarter-turn $\omega_{n,a,\varepsilon,w}$ ($1 \le w \le d$) includes the $r = 0$ outer layer and hence satisfies $\chi_{\mathrm{wide}}(\omega) = -1$. Thus $\sigma^e$ acts by $(-1)^e$, averaging to $(-1 + 1 - 1)/3 = -1/3$ over $e \in \{1,2,3\}$ and to $(-1 - 1)/2 = -1$ over $e \in \{1,3\}$.
+\end{proof}
+
+\section{Sharp Cubic Logarithmic Sobolev Closure and Mixing-Time Bounds}
+
+\subsection{The antipodal chiral oblique-center bottleneck}
+
+While the spectral gap $\gamma_n = \Theta(1/n)$ feels only a single depth shell at a time, the logarithmic Sobolev constant $\alpha_{\mathrm{LS}}$ is governed by rare small-set bottlenecks across all shells simultaneously. For $n \ge 6$ ($d = \lfloor n/2 \rfloor \ge 3$), define the antipodal face-normal involution $\tau_n \colon \Sigma_n \to \Sigma_n$ by flipping the unique boundary coordinate of magnitude $n$ while fixing the two tangential coordinates:
+\[
+(\tau_n(p))_a = \begin{cases} -p_a & \text{if } |p_a| = n, \\ p_a & \text{if } |p_a| < n. \end{cases}
+\]
+The involution $\tau_n$ has three structural properties:
+
+\begin{enumerate}[label=\arabic*.,leftmargin=2em]
+\item \textbf{Exact commutation with all inner slice moves.} For every inner depth $1 \le r < d$, axis $a$, side $\varepsilon$, and exponent $e$, membership in $L_{n,a,k(r,\varepsilon)}$ tests $p_a = \pm\delta_n(r)$ with $0 < \delta_n(r) < n$, which is unchanged by $\tau_n$, and $R_a$ commutes with $\tau_n$ because $R_a$ preserves coordinate magnitudes. Hence $\sigma_{n,a,k(r,\varepsilon)}^e \circ \tau_n = \tau_n \circ \sigma_{n,a,k(r,\varepsilon)}^e$ for all $18(d-1)$ inner slice half-turn moves (and all $12(d-1)$ inner slice quarter-turn moves), whereas $\tau_n$ does not commute with the $18$ outer face turns.
+\item \textbf{Antipodal color equivariance.} For every $s \in \Sigma_n$, $\kappa_0(\tau_n(s)) = \bar{\kappa}(\kappa_0(s))$, where $\bar{\kappa}$ is the fixed-point-free involution exchanging opposite face colors $0 \leftrightarrow 1$, $2 \leftrightarrow 3$, $4 \leftrightarrow 5$.
+\item \textbf{Chiral oblique-center pairing.} Because $\tau_n$ reverses spatial orientation while preserving tangential magnitudes, for every pair $1 \le r < s < d$ the map $\tau_n$ carries $\mathcal{O}_{r,s}^+$ bijectively onto the opposite-chirality orbit $\mathcal{O}_{r,s}^-$ via an \emph{even} bijection in $A_{24}$.
+\end{enumerate}
+
+Set $P_d = \binom{d-1}{2} = (d-1)(d-2)/2 \ge 1$ for $n \ge 6$, and define the antipodally locked subsets
+\[
+\mathcal{A}_n = \{g \in G_n : g(\tau_n(p)) = \tau_n(g(p)) \text{ for all } 1 \le r < s < d \text{ and } p \in \mathcal{O}_{r,s}^+\},
+\]
+\[
+\mathcal{A}_n^{\mathrm{col}} = \{c \in \mathrm{Col}_n : c(\tau_n(p)) = \bar{\kappa}(c(p)) \text{ for all } 1 \le r < s < d \text{ and } p \in \mathcal{O}_{r,s}^+\}.
+\]
+
+\textbf{Theorem~6.1} (Sharp cubic $\Theta(1/n^3)$ logarithmic Sobolev closure). \emph{For every $n \ge 2$,}
+\[
+\begin{gathered}\frac{1}{1000000\,n^3} \le \alpha_{\mathrm{LS}}(G_n, S_n) \le \alpha_{\mathrm{LS}}(\mathrm{Col}_n, S_n), \\ \frac{1}{657000\,n^3} \le \alpha_{\mathrm{LS}}(G_n, S_n^{\mathrm{s,QTM}}) \le \alpha_{\mathrm{LS}}(\mathrm{Col}_n, S_n^{\mathrm{s,QTM}}).\end{gathered}
+\]
+\emph{Conversely, for every $n \ge 6$ with $d = \lfloor n/2 \rfloor \ge 3$ and each $S \in \{S_n, S_n^{\mathrm{s,QTM}}\}$,}
+\[
+\alpha_{\mathrm{LS}}(G_n, S) \le \frac{2}{d(d-1)(d-2)\log(24!/2)}, \qquad \alpha_{\mathrm{LS}}(\mathrm{Col}_n, S) \le \frac{2}{d(d-1)(d-2)\log(24!/(4!)^6)}.
+\]
+\emph{In particular, as $n \to \infty$, $\limsup_{n \to \infty} n^3\,\alpha_{\mathrm{LS}}(G_n, S) \le 16/\log(24!/2) = 0.295794638\ldots$ and $\limsup_{n \to \infty} n^3\,\alpha_{\mathrm{LS}}(\mathrm{Col}_n, S) \le 16/\log(24!/(4!)^6) = 0.447973399\ldots$.}
+
+\begin{proof}
+For the lower bound ($n \ge 2$), we sum the additive increments $(12 + 4\log |Q|)\,C_Q$ of Lemma~3.2 across all steps of the normal chain in Theorem~2.2. Excluding the top parity quotient $(\mathbb{Z}/2\mathbb{Z})^d$, there are at most $d^2 + 3 \le 4d^2$ non-parity quotients (namely $(d-1)^2 + (d-1) = d(d-1)$ for even $n$ and $d(d-1) + (d-1) = d^2 - 1$ for odd $n$ among the $24$-orbits, plus two corner factors and, when $n$ is odd, two midge factors), each satisfying $|Q| \le 24!$ and $C_Q \le 276$, while the parity step contributes $(12 + 4d\log 2)/24 \le d^2$. Using the elementary bound $24! \le 24^{24} \le (e^4)^{24} = e^{96}$ (from $(5/4)^{16} > 24$ and $5/4 \le e^{1/4}$), one has $12 + 4\log(24!) \le 396$, and hence $L_{\mathrm{top}} \le (4 \cdot 396 \cdot 276 + 1)\,d^2 = 437185\,d^2 \le 438000\,d^2$ uniformly for all $d \ge 1$, meaning $\mathrm{Ent}_{G_n}(f^2) \le 438000\,d^2\,|G_n|^{-1}\mathcal{D}_n(f)$. Substituting $|G_n|^{-1}\mathcal{D}_n(f) = 12d\,\mathcal{E}_{G_n, S_n^{\mathrm{s,QTM}}}(f,f) \le 18d\,\mathcal{E}_{G_n, S_n}(f,f)$ and $d^3 \le n^3/8$ yields $12 \cdot 438000 / 8 = 657000$ in QTM and $18 \cdot 438000 / 8 = 985500 \le 1000000$ in HTM. Schreier transfer extends both lower bounds to $\mathrm{Col}_n$.
+
+For the upper bound ($n \ge 6$), let $u$ be any inner slice move at depth $r_0 \ge 1$. Because $u \in G_n$ preserves each orbit $\mathcal{O}_{r,s}^+$ and commutes with $\tau_n$, for any $g \in \mathcal{A}_n$ and $p \in \mathcal{O}_{r,s}^+$ one has $(gu)(\tau_n(p)) = g(\tau_n(u(p))) = \tau_n((gu)(p))$ since $u(p) \in \mathcal{O}_{r,s}^+$; hence $\mathcal{A}_n \cdot u = \mathcal{A}_n$, and identically $\mathcal{A}_n^{\mathrm{col}} \cdot u = \mathcal{A}_n^{\mathrm{col}}$. Testing $f = \mathbf{1}_{\mathcal{A}_n}$, only the $m_{\mathrm{out}}$ outer face moves ($18$ in HTM, $12$ in QTM, satisfying $m_{\mathrm{out}}/|S| = 1/d$ in both metrics) contribute to $\mathcal{E}_{G_n, S}(f,f)$, and each contributes at most $\frac{1}{2\,|S|\,|G_n|} \cdot 2\,|\mathcal{A}_n|$, so $\mathcal{E}_{G_n, S}(f,f) \le d^{-1}\pi_{G_n}(\mathcal{A}_n)$, whereas $\mathrm{Ent}_{G_n}(f^2) = \pi_{G_n}(\mathcal{A}_n)\log(1/\pi_{G_n}(\mathcal{A}_n))$. The same bound gives $\alpha_{\mathrm{LS}}(\mathrm{Col}_n, S) \le (d\log(1/\pi_{\mathrm{Col}_n}(\mathcal{A}_n^{\mathrm{col}})))^{-1}$.
+
+To compute $\pi_{G_n}(\mathcal{A}_n)$ and $\pi_{\mathrm{Col}_n}(\mathcal{A}_n^{\mathrm{col}})$ without approximation, decompose $G_n$ into left cosets $g_0 K_{\mathrm{cent}}$ and apply the isomorphism $K_{\mathrm{cent}} \cong A_{24}^{E_n}$. On $g_0 K_{\mathrm{cent}}$, membership $g_0 k \in \mathcal{A}_n$ leaves all $E_n - P_d$ coordinates outside $\{\mathcal{O}_{r,s}^-\}$ completely free and determines the $\mathcal{O}_{r,s}^-$-coordinate $\sigma_- \in A_{24}$ of $k$ uniquely from its $\mathcal{O}_{r,s}^+$-coordinate $\sigma_+ \in A_{24}$ by $\sigma_- = \pi_{\mathcal{O}_{r,s}^-}(g_0)^{-1}\,\tau_{\mathrm{idx}}\,\pi_{\mathcal{O}_{r,s}^+}(g_0)\,\sigma_+\,\tau_{\mathrm{idx}}^{-1}$, which automatically lies in $A_{24}$ because $\pi_{\mathcal{O}_{r,s}^+}(g_0)$ and $\pi_{\mathcal{O}_{r,s}^-}(g_0)$ have equal sign for every $g_0 \in G_n$ and $\tau_{\mathrm{idx}} \in A_{24}$. Hence $\pi_{G_n}(\mathcal{A}_n) = (24!/2)^{-P_d}$ identically. Likewise, on $g_0 K_{\mathrm{cent}}$ and for fixed $\sigma_+ \in A_{24}$, membership $\kappa_0 \circ (g_0 k) \in \mathcal{A}_n^{\mathrm{col}}$ prescribes a target six-coloring with exactly $4$ stickers per color on $\mathcal{O}_{r,s}^-$, which is matched by exactly $(4!)^6/2$ choices of $\sigma_- \in A_{24}$ regardless of the sign of $\pi_{\mathcal{O}_{r,s}^-}(g_0)$. Thus $\pi_{\mathrm{Col}_n}(\mathcal{A}_n^{\mathrm{col}}) = ((4!)^6/2)^{P_d}/(24!/2)^{P_d} = (24!/(4!)^6)^{-P_d}$, and substituting $\log(M^{P_d}) = \frac{(d-1)(d-2)}{2}\log M$ completes the proof.
+\end{proof}
+
+\subsection{Mixing-time bounds and scrambling of large cubes}
+
+\begin{theorem}[Two-sided mixing-time bounds and large-cube thresholds]
+For every $n \ge 2$,
+\[
+\frac{n^2}{\log n} \le t_{\mathrm{mix}}(\mathrm{Col}_n, S_n; 1/4) \le t_{\mathrm{mix}}(G_n, S_n; 1/4) \le 18000\,n^3,
+\]
+\[
+\frac{n^2}{\log n} \le t_{\mathrm{mix}}(\mathrm{Col}_n, S_n^{\mathrm{w,HTM}}; 1/4) \le t_{\mathrm{mix}}(G_n, S_n^{\mathrm{w,HTM}}; 1/4) \le 72000\,n^3.
+\]
+Furthermore, $t_{\mathrm{mix}}(\mathrm{Col}_{15}, S_{15}; 1/4) \ge 388$ and $t_{\mathrm{mix}}(\mathrm{Col}_{17}, S_{17}; 1/4) \ge 489$.
+\end{theorem}
+
+\begin{proof}
+Combining the spectral-gap lower bounds $\gamma_n \ge 1/(2484n)$ and $\gamma(G_n, S_n^{\mathrm{w,HTM}}) \ge 1/(9936n)$ (Theorem~4.3) with the exact lower-spectrum identity $\lambda_{\min} = -1/3 \ge -(1 - \gamma)$ (Theorem~5.2), every non-constant eigenvalue of $A_S$ has modulus at most $1 - \gamma$, so standard Cauchy-Schwarz $L^2$ relaxation \cite{LP17} yields $4\,d_{\mathrm{TV}}(t)^2 \le |G_n|\,e^{-2\gamma t}$. By Theorem~2.2, $4\,|G_n| \le 2^{20n^2}$ for all $n \ge 2$, so $\log(4\,|G_n|) \le 20n^2 \log 2 < 14n^2 < \frac{36000}{2484}\,n^2 = 2\gamma T$ at $T = 18000\,n^3$ (slice HTM) and $T = 72000\,n^3$ (wide HTM), giving $d_{\mathrm{TV}}(T) \le 1/4$.
+
+For the lower bounds (cf.~\cite{DDELW11,LP17}), after $t$ steps the walk on $\mathrm{Col}_n$ is supported on at most $|S|^t$ configurations, so $d_{\mathrm{TV}}(t) \ge 1 - |S|^t/|\mathrm{Col}_n|$. Thus $d_{\mathrm{TV}}(t) \le 1/4$ forces $\frac{3}{4}|\mathrm{Col}_n| \le |S|^t$. For all $n \ge 2$, Theorem~2.2 gives $3\,|\mathrm{Col}_n| \ge 2^{7n^2-1}$, so $\log(\frac{3}{4}|\mathrm{Col}_n|) \ge (7n^2 - 3)\log 2 \ge \frac{21}{5}n^2$ (using $\log 2 > 17/25$), while $|S| = 18d \le 9n$ and $9^5 < 2^{16}$ give $\log |S| \le \frac{21}{5}\log n$, yielding $t \ge n^2/\log n$. At $n = 15$ ($|S_{15}| = 126$) and $n = 17$ ($|S_{17}| = 144$), direct integer arithmetic confirms $4 \cdot 126^{387} < 3\,|\mathrm{Col}_{15}| \le 4 \cdot 126^{388}$ and $4 \cdot 144^{488} < 3\,|\mathrm{Col}_{17}| \le 4 \cdot 144^{489}$, proving the exact counting thresholds $t_{\mathrm{mix}} \ge 388$ and $t_{\mathrm{mix}} \ge 489$ (with corresponding support thresholds $387$ and $488$ when an identity stay move is adjoined; compare the computational $3 \times 3 \times 3$ bound $t_{\mathrm{mix}} \ge 26$ of \cite{QRY24}, which exceeds the counting threshold $16$).
+\end{proof}
+
+\subsection{Concluding remarks and open questions}
+
+Our results settle the asymptotic rates of both the spectral gap ($\gamma_n = \Theta(1/n)$, with convergent rescaled limits $L_{\mathrm{even}}$ and $L_{\mathrm{odd}}$) and the logarithmic Sobolev constant ($\alpha_{\mathrm{LS}} = \Theta(1/n^3)$) of the $n \times n \times n$ Rubik's cube on $G_n$ and $\mathrm{Col}_n$, as well as the exact lower edge $\lambda_{\min} \in \{-1/3, -1\}$ and the quadratic area-law entropies. Three natural problems remain open: (i) determining the exact numerical values of the thermodynamic constants $L_{\mathrm{odd}}$ and $L_{\mathrm{even}}$ in Theorem~5.1 (and whether $L_{\mathrm{odd}} < L_{\mathrm{even}}$ strictly), (ii) closing the gap between $\Omega(n^2/\log n)$ and $O(n^3)$ for the total-variation mixing time $t_{\mathrm{mix}}(G_n, S_n; 1/4)$ and $t_{\mathrm{mix}}(\mathrm{Col}_n, S_n; 1/4)$ (and testing whether a total-variation cutoff occurs), and (iii) extending the logarithmic Sobolev analysis to the wide-move generators $S_n^{\mathrm{w,HTM}}$, which break the commutation symmetry of $\tau_n$.
+
+\section{Formal Verification Audit}
+
+The complete formal proof is verified in \leandecl{Mathoverflow438553.lean} within the namespace \leandecl{Mathoverflow438553} (opening at \leandecl{Mathoverflow438553.lean#L35}), with no unproven assumptions or custom axioms; every exported theorem depends solely on the three foundational axioms \leandecl{propext}, \leandecl{Classical.choice}, and \leandecl{Quot.sound}. The mapping from results in this paper to exported declarations is recorded below.
+
+\begin{table}[htbp]
+\centering
+\caption{Exported declarations and line anchors in \leandecl{Mathoverflow438553.lean} (namespace \leandecl{Mathoverflow438553}).}
+\label{tab:verification-audit}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.35in}l>{\raggedright\arraybackslash}p{2.65in}@{}}
+\toprule
+Declaration & Line anchor & Mathematical content \\
+\midrule
+\leandecl{sliceCoord}--\leandecl{threeCycleSet} (44 defs.) & \leandecl{#L38}--\leandecl{#L270} & Sticker set $\Sigma_n$, six Singmaster sets, $G_n$, $G_n^{\mathrm{all}}$, $\mathrm{Col}_n$, gaps, $\lambda_{\min}$, LSI, TV mixing, $\mathcal{C}_k$ \\
+\leandecl{cayleySpectralGap_eq_one_sub_}\newline\hspace*{0.6em}\leandecl{secondEigenvalue} & \leandecl{#L407} & Variational identity $\gamma(H, S) = 1 - \lambda_2(H, S)$ (Section~3.1) \\
+\leandecl{alternating_three_cycle_}\newline\hspace*{0.6em}\leandecl{spectral_gap} & \leandecl{#L761} & Exact spectral gap $3/(k-1)$ of $\mathrm{Cay}(A_k, \mathcal{C}_k)$ for all $k \ge 3$ (Theorem~3.1) \\
+\leandecl{singmaster_generators_and_}\newline\hspace*{0.6em}\leandecl{group_coincidence} & \leandecl{#L1818} & $6n^2$ stickers, degrees, symmetry, and group coincidence for all $n \ge 2$ (Theorem~2.1) \\
+\leandecl{rubik_group_and_color_orders} & \leandecl{#L5616} & Exact orders of $G_n$, $G_n^{\mathrm{all}}$, and $\mathrm{Col}_n$ for all $n \ge 2$ (Theorem~2.2) \\
+\leandecl{thermodynamic_entropy_area_law} & \leandecl{#L5687} & Quadratic surface-area-law entropy limits as $n \to \infty$ (Corollary~2.3) \\
+\leandecl{spectralGap_explicit_bounds} & \leandecl{#L6436} & $1/(2484n) \le \gamma_n \le 2/(3n)$ for $n \ge 2$ and $\le 2/(9(n-1))$ for odd $n \ge 3$ (Theorem~4.1) \\
+\leandecl{mathoverflow_438553} & \leandecl{#L6451} & Main resolution $\gamma_n = \Theta(1/n)$ and $\gamma_n \to 0$ (Theorem~4.2) \\
+\leandecl{universal_spectral_gap_all_models} & \leandecl{#L6466} & Sharp $\Theta(1/n)$ bounds across all six Cayley and four $\mathrm{Col}_n$ models (Theorem~4.3) \\
+\leandecl{projective_tower_and_}\newline\hspace*{0.6em}\leandecl{thermodynamic_gap_limits} & \leandecl{#L6495} & Projective monotonicity, $\gamma_{2d+1} \le \gamma_{2d}$, and limits $0 < L_{\mathrm{odd}} \le L_{\mathrm{even}}$ (Theorem~5.1) \\
+\leandecl{lower_spectrum_dichotomy} & \leandecl{#L6796} & Exact $\lambda_{\min} = -1/3$ (HTM) and $\lambda_{\min} = -1$ (QTM) on $G_n$ and $\mathrm{Col}_n$ (Theorem~5.2) \\
+\leandecl{antipodal_chiral_log_sobolev_}\newline\hspace*{0.6em}\leandecl{cubic_law} & \leandecl{#L7344} & Sharp cubic $\Theta(1/n^3)$ logarithmic Sobolev law on $G_n$ and $\mathrm{Col}_n$ (Theorem~6.1) \\
+\leandecl{mixing_time_bounds_and_}\newline\hspace*{0.6em}\leandecl{large_cubes} & \leandecl{#L7373} & $n^2/\log n \le t_{\mathrm{mix}}(1/4) \le O(n^3)$ and thresholds $388$ ($n = 15$), $489$ ($n = 17$) (Theorem~6.2) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\begin{thebibliography}{DDELW11}
+
+\bibitem[BLP17]{BLP17}
+S. Bonzio, A. Loi, and L. Peruzzi, \emph{The first law of cubology for the Rubik's Revenge}, Math. Slovaca \textbf{67} (2017), no. 3, 561--572, \url{https://doi.org/10.1515/ms-2016-0290}.
+
+\bibitem[CLR10]{CLR10}
+P. Caputo, T. M. Liggett, and T. Richthammer, \emph{Proof of Aldous' spectral gap conjecture}, J. Amer. Math. Soc. \textbf{23} (2010), no. 3, 831--851, \url{https://doi.org/10.1090/S0894-0347-10-00659-4}.
+
+\bibitem[CH19]{CH19}
+Y. Chu and R. Hough, \emph{Solution of the 15 puzzle problem}, preprint (2019), \url{https://arxiv.org/abs/1908.07106}.
+
+\bibitem[DDELW11]{DDELW11}
+E. D. Demaine, M. L. Demaine, S. Eisenstat, A. Lubiw, and A. Winslow, \emph{Algorithms for Solving Rubik's Cubes}, Algorithms -- ESA 2011, Lecture Notes in Comput. Sci., vol. 6942, Springer, Heidelberg, 2011, pp. 689--700, \url{https://doi.org/10.1007/978-3-642-23719-5_58}.
+
+\bibitem[Dia88]{Dia88}
+P. Diaconis, \emph{Group Representations in Probability and Statistics}, Institute of Mathematical Statistics Lecture Notes -- Monograph Series, vol. 11, Institute of Mathematical Statistics, Hayward, CA, 1988, \url{https://doi.org/10.1214/lnms/1215467407}.
+
+\bibitem[DSC93]{DSC93}
+P. Diaconis and L. Saloff-Coste, \emph{Comparison techniques for random walk on finite groups}, Ann. Probab. \textbf{21} (1993), no. 4, 2131--2156, \url{https://doi.org/10.1214/aop/1176989013}.
+
+\bibitem[DSC96]{DSC96}
+P. Diaconis and L. Saloff-Coste, \emph{Logarithmic Sobolev inequalities for finite Markov chains}, Ann. Appl. Probab. \textbf{6} (1996), no. 3, 695--750, \url{https://doi.org/10.1214/aoap/1034968224}.
+
+\bibitem[Fer25]{Fer25}
+T. Fernique, \emph{How not to scramble a Rubik's cube}, preprint (2025), \url{https://arxiv.org/abs/2509.12134}.
+
+\bibitem[Hir24]{Hir24}
+S. Hirata, \emph{Graph-theoretical estimates of the diameters of the Rubik's Cube groups}, preprint (2024), \url{https://arxiv.org/abs/2407.12961}.
+
+\bibitem[LP17]{LP17}
+D. A. Levin and Y. Peres, \emph{Markov Chains and Mixing Times}, 2nd ed., Amer. Math. Soc., Providence, RI, 2017, \url{https://doi.org/10.1090/mbk/107}.
+
+\bibitem[Mar19]{Mar19}
+Mark S, \emph{Does Chu and Hough's solution to the mixing time of the 15-puzzle carry over to the Rubik's cube}, MathOverflow question 346106 (2019), \url{https://mathoverflow.net/questions/346106}.
+
+\bibitem[Mar23]{Mar23}
+Mark S, \emph{(How) does the spectral gap of the $n\times n$ Rubik's cube close with $n$}, MathOverflow question 438553 (2023), \url{https://mathoverflow.net/questions/438553}.
+
+\bibitem[MR17]{MR17}
+B. Morris and A. Raymer, \emph{Mixing time of the fifteen puzzle}, Electron. J. Probab. \textbf{22} (2017), paper no. 95, 1--29, \url{https://doi.org/10.1214/16-EJP11}.
+
+\bibitem[Pow02]{Pow02}
+Warren Power, \emph{Sequence A075152: Number of possible permutations of a Rubik cube of size n X n X n}, The On-Line Encyclopedia of Integer Sequences (2002), \url{https://oeis.org/A075152}.
+
+\bibitem[QRY24]{QRY24}
+Y. Qu, T. Rokicki, and H. Yang, \emph{Rubik's Cube Scrambling Requires at Least 26 Random Moves}, preprint (2024), \url{https://arxiv.org/abs/2410.20630}.
+
+\bibitem[RKDD14]{RKDD14}
+T. Rokicki, H. Kociemba, M. Davidson, and J. Dethridge, \emph{The diameter of the Rubik's cube group is twenty}, SIAM Rev. \textbf{56} (2014), no. 4, 645--670, \url{https://doi.org/10.1137/140973499}.
+
+\end{thebibliography}
+
+\end{document}

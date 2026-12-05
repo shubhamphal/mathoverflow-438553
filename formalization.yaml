@@ -1,0 +1,223 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Spectral Gap Closure, Group Structure, and Logarithmic Sobolev Decay of the Generalized Rubik's Cube (MathOverflow 438553)"
+  description: >-
+    Unconditional Lean 4 resolution of MathOverflow question 438553 ("(How) does
+    the spectral gap of the $n\times n$ Rubik's cube close with $n$?", posed on
+    January 14, 2023 by Mark S), accompanied by the AMS LaTeX paper in
+    paper/mathoverflow_438553.tex. For the generalized n x n x n Rubik's cube
+    (n >= 2, d = floor(n / 2)) under the canonical fixed-center slice half-turn
+    Singmaster generating set of size 18d, we prove that the spectral gap
+    gamma_n = 1 - lambda_2 satisfies 1 / (2484 n) <= gamma_n <= 2 / (3 n) for
+    all n >= 2 and gamma_n <= 2 / (9 (n - 1)) <= 1 / (3 n) for all odd n >= 3,
+    establishing gamma_n = Theta(1 / n) and gamma_n -> 0. We establish the same
+    Theta(1 / n) scaling across all six generalized Singmaster Cayley models
+    and the indistinguishable six-color Schreier walk on Col_n, self-contained
+    exact orders and quadratic surface-area-law entropy limits for G_n,
+    G_n^all, and Col_n, the exact spectral gap 3 / (k - 1) of the uniform
+    three-cycle walk on A_k (k >= 3), projective tower monotonicity and
+    positive thermodynamic limits 0 < L_odd <= L_even for n gamma_n, the exact
+    lower-spectrum dichotomy lambda_min = -1/3 (HTM) versus -1 (QTM), a sharp
+    cubic Theta(1 / n^3) logarithmic Sobolev law on G_n and Col_n, and
+    two-sided total-variation mixing-time bounds n^2 / log n <= t_mix(1/4) <=
+    O(n^3) with explicit thresholds 388 (n = 15) and 489 (n = 17).
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+  license: "Apache-2.0"
+  homepage: "https://github.com/shubhamphal/mathoverflow-438553"
+
+classification:
+  arxiv: ["math.CO", "math.GR", "math.PR"]
+  msc2020: ["05C50", "05C81", "15A18", "20B25", "60B15", "60J10"]
+
+sources:
+  - title: "Spectral Gap Closure, Group Structure, and Logarithmic Sobolev Decay of the Generalized Rubik's Cube"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/mathoverflow_438553.tex"
+    relationship: "other"
+    note: "Original proofs establishing the sharp Theta(1 / n) spectral gap law across all generalized Singmaster Cayley and six-color Schreier models of the n x n x n Rubik's cube (resolving MathOverflow 438553), exact group and color orders and quadratic entropy area laws, projective thermodynamic gap limits, exact lower-spectrum dichotomy, sharp cubic Theta(1 / n^3) logarithmic Sobolev decay, and two-sided mixing-time bounds, formalized in Lean 4 with companion AMS LaTeX paper (paper/mathoverflow_438553.tex, paper/mathoverflow_438553.pdf)."
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "(How) does the spectral gap of the $n\\times n$ Rubik's cube close with $n$?"
+    contributors:
+      - name: "Mark S"
+        role: "problem-proposer"
+    id: "https://mathoverflow.net/questions/438553"
+    type: "web post"
+    location: "https://mathoverflow.net/questions/438553"
+    relationship: "background"
+    note: "MathOverflow question 438553 (posted January 14, 2023 by Mark S), asking whether and at what rate the spectral gap 1 - lambda_2 of the generalized n x n x n Rubik's cube closes as n -> infinity, along with thermodynamic-limit, entropy area-law, and large-cube (n = 15, 17) mixing questions."
+    license: "CC-BY-SA-4.0"
+    author_endorsement: "not-contacted"
+  - title: "Does Chu and Hough's solution to the mixing time of the 15-puzzle carry over to the Rubik's cube?"
+    contributors:
+      - name: "Mark S"
+        role: "problem-proposer"
+    id: "https://mathoverflow.net/questions/346106"
+    type: "web post"
+    location: "https://mathoverflow.net/questions/346106"
+    relationship: "background"
+    note: "Related MathOverflow question 346106 (posted November 15, 2019 by Mark S), discussing spectral mixing analysis of the Rubik's cube under the half-turn and quarter-turn metrics."
+    license: "CC-BY-SA-4.0"
+    author_endorsement: "not-contacted"
+  - title: "The first law of cubology for the Rubik's Revenge"
+    authors:
+      - "S. Bonzio"
+      - "A. Loi"
+      - "L. Peruzzi"
+    type: "paper"
+    location: "Mathematica Slovaca 67 (2017), no. 3, 561-572 (doi:10.1515/ms-2016-0290)"
+    relationship: "background"
+    note: "Group-theoretic structure of generalized Rubik's cube groups, verified from first principles together with exact Col_n enumeration (compare OEIS A075152, Warren Power, 2002) in rubik_group_and_color_orders."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "Comparison techniques for random walk on finite groups"
+    authors:
+      - "P. Diaconis"
+      - "L. Saloff-Coste"
+    type: "paper"
+    location: "Annals of Probability 21 (1993), no. 4, 2131-2156 (doi:10.1214/aop/1176989013)"
+    relationship: "background"
+    note: "Foundational comparison and normal-extension framework for spectral gaps of random walks on finite groups, alongside Diaconis-Saloff-Coste (1996, doi:10.1214/aoap/1034968224) for logarithmic Sobolev inequalities."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "Algorithms for Solving Rubik's Cubes"
+    authors:
+      - "E. D. Demaine"
+      - "M. L. Demaine"
+      - "S. Eisenstat"
+      - "A. Lubiw"
+      - "A. Winslow"
+    type: "paper"
+    location: "Algorithms - ESA 2011, Lecture Notes in Computer Science, vol. 6942, Springer, 2011, 689-700 (doi:10.1007/978-3-642-23719-5_58)"
+    relationship: "background"
+    note: "Theta(n^2 / log n) combinatorial diameter scaling for the n x n x n Rubik's cube, matching the volume-counting mixing-time lower bound in mixing_time_bounds_and_large_cubes."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+
+status:
+  scope: >-
+    Complete, self-contained proof over two fine-grained Mathlib imports in
+    Mathoverflow438553.lean (7,509 lines, 44 public definitions and
+    abbreviations, 12 exported theorems) covering: the variational identity
+    gamma(H, S) = 1 - lambda_2(H, S); exact spectral gap 3 / (k - 1) of the
+    uniform three-cycle walk on A_k for all k >= 3; 6n^2 sticker geometry,
+    cardinalities, symmetry, and group coincidence of all six generalized
+    Singmaster sets; exact orders and quadratic surface-area-law entropy limits
+    of G_n, G_n^all, and Col_n; explicit bounds 1 / (2484 n) <= gamma_n <=
+    2 / (3 n) (and <= 2 / (9 (n - 1)) for odd n >= 3), Theta(1 / n) gap closure
+    resolving MathOverflow 438553, and universality across all six Cayley and
+    color-Schreier models; projective tower monotonicity and positive
+    thermodynamic limits 0 < L_odd <= L_even; exact lower-spectrum dichotomy
+    -1/3 (HTM) versus -1 (QTM); sharp cubic Theta(1 / n^3) logarithmic Sobolev
+    closure on G_n and Col_n; and two-sided mixing-time bounds with exact
+    counting thresholds 388 (n = 15) and 489 (n = 17).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Gemini"]
+      framework: "Google DeepMind multi-agent proving harness"
+      tool_setup: "Gemini multi-agent system performing group-theoretic and Markov-chain proof construction, Lean 4 formalization, independent referee and comparator verification, and companion AMS LaTeX paper authoring."
+      cost:
+        wall_time: "approximately 6 hours end-to-end"
+        spend_usd: "not tracked"
+        hardware: "cloud compute"
+      prompting_notes: "Problem sourced from MathOverflow question 438553; formalized from first principles over two fine-grained Mathlib imports without sorry, decide tactic, native_decide, heartbeat overrides, or custom axioms, and audited independently."
+  spend_usd: "not tracked"
+  notes: "Human author directed problem selection, prior-art verification, and submission review; Gemini agents developed the normal-chain commutator comparison, projective tower monotonicity, and antipodal chiral logarithmic Sobolev constructions, wrote Mathoverflow438553.lean, and prepared paper/mathoverflow_438553.tex."
+
+fidelity:
+  divergences: >-
+    None. The n x n x n Rubik's cube is defined directly from first principles
+    on its 6n^2 oriented boundary stickers Sticker n in Z^3 and right-handed
+    slice and wide turns across all six standard generalized Singmaster
+    conventions (fixed-center slice, fixed-center wide, and all-slice moves in
+    both half-turn and quarter-turn metrics), as well as the indistinguishable
+    six-color Schreier configuration space Col_n; cayleySpectralGap_eq_one_sub_secondEigenvalue
+    proves the variational Rayleigh-quotient spectral gap equals 1 - lambda_2
+    of the normalized Cayley adjacency operator, matching MathOverflow 438553
+    verbatim.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: "Verified via the Lean 4 kernel and official comparator across all 12 exported theorems (zero sorry, zero decide tactic or native_decide, zero set_option or maxHeartbeats overrides, depending solely on propext, Classical.choice, and Quot.sound), independent 80-digit numerical verification of all group and color orders (against OEIS A075152), comparison constants, entropy and log-Sobolev constants, and mixing-time counting thresholds, verbatim fidelity audit against MathOverflow 438553, and declaration-level alignment check against paper/mathoverflow_438553.tex."
+
+alignment:
+  namespace: "Mathoverflow438553"
+  statements:
+    - source: "Section 3.1 (paper/mathoverflow_438553.tex); variational identity gamma(H, S) = 1 - lambda_2(H, S)"
+      lean: "Mathoverflow438553.cayleySpectralGap_eq_one_sub_secondEigenvalue"
+      module: "Mathoverflow438553"
+      status: "proved"
+      note: "Proves the Rayleigh-quotient Cayley spectral gap equals 1 minus the second largest normalized adjacency eigenvalue on the mean-zero subspace."
+    - source: "Theorem 3.1 (paper/mathoverflow_438553.tex); exact spectral gap 3 / (k - 1) of the random three-cycle walk on A_k"
+      lean: "Mathoverflow438553.alternating_three_cycle_spectral_gap"
+      module: "Mathoverflow438553"
+      status: "proved"
+      note: "Proves the uniform three-cycle Cayley walk on A_k has exact spectral gap 3 / (k - 1) for every k >= 3."
+    - source: "Theorem 2.1 (paper/mathoverflow_438553.tex); 6n^2 stickers, degrees, symmetry, and coincidence of generalized Singmaster generators"
+      lean: "Mathoverflow438553.singmaster_generators_and_group_coincidence"
+      module: "Mathoverflow438553"
+      status: "proved"
+      note: "Proves |Sticker n| = 6n^2, symmetry, non-identity, exact degrees (18d, 12d, 9n, 6n), and subgroup coincidence for all six Singmaster generating sets and all n >= 2."
+    - source: "Theorem 2.2 (paper/mathoverflow_438553.tex); exact orders of G_n, G_n^all, and Col_n for all n >= 2"
+      lean: "Mathoverflow438553.rubik_group_and_color_orders"
+      module: "Mathoverflow438553"
+      status: "proved"
+      note: "Proves exact closed-form cardinalities of RubikGroup n, allSliceRubikGroup n, and ColorConfigs n for all even and odd n >= 2."
+    - source: "Corollary 2.3 (paper/mathoverflow_438553.tex); quadratic surface-area-law entropy limits"
+      lean: "Mathoverflow438553.thermodynamic_entropy_area_law"
+      module: "Mathoverflow438553"
+      status: "proved"
+      note: "Proves log |G_n| / n^2 and log |G_n^all| / n^2 converge to (1/4) log(24! / 2) and log |Col_n| / n^2 converges to (1/4) log(24! / (4!)^6) as n -> infinity."
+    - source: "Theorem 4.1 (paper/mathoverflow_438553.tex); explicit two-sided bounds on the Rubik's cube spectral gap"
+      lean: "Mathoverflow438553.spectralGap_explicit_bounds"
+      module: "Mathoverflow438553"
+      status: "proved"
+      note: "Proves 1 / (2484 n) <= spectralGap n <= 2 / (3 n) for all n >= 2 and spectralGap n <= 2 / (9 (n - 1)) <= 1 / (3 n) for all odd n >= 3."
+    - source: "Theorem 4.2 (paper/mathoverflow_438553.tex); resolution of MathOverflow question 438553"
+      lean: "Mathoverflow438553.mathoverflow_438553"
+      module: "Mathoverflow438553"
+      status: "proved"
+      note: "Proves existence of 0 < c_1 <= c_2 with c_1 / n <= spectralGap n <= c_2 / n for all n >= 2 and Tendsto spectralGap atTop (nhds 0)."
+    - source: "Theorem 4.3 (paper/mathoverflow_438553.tex); universal Theta(1 / n) spectral gap law across all Cayley and color models"
+      lean: "Mathoverflow438553.universal_spectral_gap_all_models"
+      module: "Mathoverflow438553"
+      status: "proved"
+      note: "Proves explicit two-sided Theta(1 / n) spectral gap bounds across all six generalized Singmaster Cayley models and the corresponding Col_n Schreier walks for all n >= 2."
+    - source: "Theorem 5.1 (paper/mathoverflow_438553.tex); projective tower monotonicity and positive thermodynamic gap limits"
+      lean: "Mathoverflow438553.projective_tower_and_thermodynamic_gap_limits"
+      module: "Mathoverflow438553"
+      status: "proved"
+      note: "Proves slice-deletion and cross-deletion monotonicity, gamma_{2d + 1} <= gamma_{2d}, and existence of finite limits 0 < L_odd <= L_even for (2d) gamma_{2d} and (2d + 1) gamma_{2d + 1} on G_n and Col_n in HTM and QTM."
+    - source: "Theorem 5.2 (paper/mathoverflow_438553.tex); exact lower-spectrum dichotomy between HTM and QTM"
+      lean: "Mathoverflow438553.lower_spectrum_dichotomy"
+      module: "Mathoverflow438553"
+      status: "proved"
+      note: "Proves lambda_min = -1/3 identically in slice and wide HTM and lambda_min = -1 identically in slice and wide QTM on both G_n and Col_n for all n >= 2."
+    - source: "Theorem 6.1 (paper/mathoverflow_438553.tex); sharp cubic Theta(1 / n^3) logarithmic Sobolev law"
+      lean: "Mathoverflow438553.antipodal_chiral_log_sobolev_cubic_law"
+      module: "Mathoverflow438553"
+      status: "proved"
+      note: "Proves explicit Theta(1 / n^3) lower and antipodal-chiral upper bounds for the logarithmic Sobolev constant on G_n and Col_n in slice HTM and QTM."
+    - source: "Theorem 6.2 (paper/mathoverflow_438553.tex); two-sided total-variation mixing-time bounds and n = 15, 17 thresholds"
+      lean: "Mathoverflow438553.mixing_time_bounds_and_large_cubes"
+      module: "Mathoverflow438553"
+      status: "proved"
+      note: "Proves n^2 / log n <= t_mix(1/4) <= 18000 n^3 (slice HTM) and <= 72000 n^3 (wide HTM) on Col_n and G_n for all n >= 2, with t_mix(Col_15, S_15; 1/4) >= 388 and t_mix(Col_17, S_17; 1/4) >= 489."
+
+acknowledgements: "Built with Lean 4 and Mathlib by the mathlib community. Open problem sourced from MathOverflow question 438553 (Mark S, January 14, 2023)."
