@@ -1709,15 +1709,15 @@ private def c2_f {n} {A} (t : A → Equiv.Perm (Sticker n)) (q) :=
  Set.range fun p : Fin (cond q 2 3) × A => t p.2 ^ c2_k q p.1
 private lemma c2_M {n} {A} (t : A → Equiv.Perm (Sticker n)) :
  Subgroup.closure (c2_f t true) = Subgroup.closure (c2_f t false) := le_antisymm
-  (Subgroup.closure_mono fun _ ⟨⟨b, x⟩, p⟩ => ⟨(⟨2 * b.1, by have := b.2; dsimp at *;omega⟩, x), p⟩)
+  (Subgroup.closure_mono fun _ ⟨⟨b,x⟩,p⟩ => ⟨(⟨2*b.1,by have h:=b.2;simp at h ⊢ <;> omega⟩,x),p⟩)
   ((Subgroup.closure_le _).2 fun _ ⟨⟨b, x⟩, p⟩ => by
    rw [← p]; exact Subgroup.pow_mem (Subgroup.closure (c2_f t true))
     (Subgroup.subset_closure ⟨(⟨0, by simp⟩, x), pow_one _⟩) (c2_k false b))
 private lemma c2_em (q : Bool) {e} :
  (if q then e = 1 ∨ e = 3 else 1 ≤ e ∧ e ≤ 3) ↔ ∃ b, c2_k q b = e :=
  ⟨fun h => by cases q <;> [refine ⟨⟨e - 1, ?_⟩, ?_⟩; refine ⟨⟨e / 2, ?_⟩, ?_⟩] <;>
-  (dsimp [c2_k]; simp at h; omega),
-  fun ⟨b, h⟩ => by cases q <;> (have := b.2; dsimp [c2_k] at *;omega)⟩
+  (simp [c2_k] at h ⊢ <;> omega),
+  fun ⟨b, h⟩ => by cases q <;> (have hb := b.2; simp [c2_k] at hb h ⊢ <;> omega)⟩
 private lemma c2_L {n a k g} : IsSliceTurn n a k g ↔ g = sliceTurn n a k :=
  ⟨isSliceTurn_eq, (· ▸ isSliceTurn_sliceTurn _ _ _)⟩
 private def c2_s (n) (x : _ × _ × _) := sliceTurn n x.1 (depthSlice n x.2.1 x.2.2)
@@ -1759,17 +1759,17 @@ private lemma c2_X {n} {A} [Fintype A] {t : A → Equiv.Perm (Sticker n)} (h4 : 
  cond q 2 3 * Fintype.card A = c) : 1 ∉ c2_f t q ∧ (∀ g ∈ c2_f t q, g⁻¹ ∈ c2_f t q) ∧ Nat.card (c2_f
  t q) = c := by
  have B b : 1 ≤ c2_k q b ∧ c2_k q b ≤ 3:=by
-  cases q <;> (have:=b.2;dsimp [c2_k] at *;omega)
+  cases q <;> (have hb:=b.2;simp [c2_k] at hb ⊢ <;> omega)
  refine ⟨fun ⟨⟨b,x⟩,p⟩ => ?_,?_,?_⟩
  · dsimp at p;rcases B b with ⟨_,_⟩;generalize c2_k q b=e at *
    cases (C x x 3 1 (by simp) le_rfl le_rfl (by simp) (by interval_cases e <;>
     [simp_all;rw [pow_succ,p,one_mul,pow_one];rw [p,pow_one,← h4 x,pow_succ',p,mul_one]])).2
- · rintro _ ⟨⟨b,x⟩,rfl⟩;exact ⟨(⟨cond q 1 2 - b.1,by cases q <;> (have:=b.2;dsimp at *;omega)⟩,
+ · rintro _ ⟨⟨b,x⟩,rfl⟩;exact ⟨(⟨cond q 1 2-b.1,by cases q <;> (have h:=b.2;simp at h ⊢ <;> omega)⟩,
     x),(inv_eq_of_mul_eq_one_right (by rw [← pow_add,show c2_k q b+_=4 by
-     cases q <;> (have:=b.2;dsimp [c2_k] at *;omega),h4])).symm⟩
+     cases q <;> (have h:=b.2;simp [c2_k] at h ⊢ <;> omega),h4])).symm⟩
  · rw [c2_f,Nat.card_range_of_injective fun u v h =>
     let ⟨e,w⟩:=C _ _ _ _ (B u.1).1 (B u.1).2 (B v.1).1 (B v.1).2 h
-    Prod.ext (Fin.ext (by cases q <;> (have:=u.1.2;have:=v.1.2;dsimp [c2_k] at *;omega)))
+    Prod.ext (Fin.ext (by cases q <;> (simp [c2_k] at w <;> omega)))
      e,← D];simp
 private lemma gen_set_irrefl_symm_card {n : ℕ} (hn : 2 ≤ n) : ((1 : Equiv.Perm (Sticker n)) ∉
  singmasterGens n ∧ (∀ g ∈ singmasterGens n, g⁻¹ ∈ singmasterGens n) ∧ Nat.card (singmasterGens n) =
